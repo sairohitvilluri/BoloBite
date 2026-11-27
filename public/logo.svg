@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="BoloBite logo: a food bowl with sound waves rising like steam">
+<title>BoloBite</title>
+<rect width="120" height="120" rx="28" fill="#B52B14"/>
+<!-- steam that is also a voice: three sound-wave bars rising from the bowl -->
+<g stroke="#FFD166" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M60 22v26"/>
+  <path d="M46 32v14"/>
+  <path d="M74 32v14"/>
+  <path d="M33 39v6"/>
+  <path d="M87 39v6"/>
+</g>
+<!-- bowl -->
+<path d="M18 58h84c0 21-18.8 38-42 38S18 79 18 58z" fill="#FFFFFF"/>
+<path d="M14 58h92" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+<!-- bite out of the bowl rim: the 'Bite' -->
+<circle cx="104" cy="56" r="8" fill="#B52B14"/><circle cx="101" cy="68" r="8" fill="#B52B14"/><circle cx="94" cy="78" r="7" fill="#B52B14"/>
+<!-- base -->
+<rect x="46" y="97" width="28" height="6" rx="3" fill="#FFFFFF"/>
+</svg>

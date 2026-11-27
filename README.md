@@ -1,2 +1,50 @@
-# Bolobite
-Food delivery app through voice 
+# BoloBite — order food by voice
+
+BoloBite is a voice-only food delivery prototype for India. You tap one big mic button and say your order in your own language, for example *"Nawab's Madhapur nundi rendu chicken biryani, oka butter naan pampu"*. BoloBite reads the order back, asks any short follow-up question by voice, and places it when you say *"Place order"*.
+
+Built for the **Scaler × Wispr Flow Hackathon** by **Sai Rohit Villuri**, UI/UX Designer.
+
+## Run it with one command
+
+```bash
+docker compose up --build
+```
+
+Then open **http://localhost:8080**.
+
+Without Docker Compose: `docker build -t bolobite . && docker run -p 8080:8080 bolobite`
+
+## How to test it
+
+- **Real voice:** tap the mic in Chrome or Edge on `localhost` or an `https` link, allow the microphone, and say an order.
+- **No mic needed:** open **Demo voice presets** at the bottom and try each one:
+
+| Preset | What it shows |
+|---|---|
+| Hinglish order | Code-mixed Hindi + English order matched to a nearby South Indian restaurant |
+| Tenglish order | Telugu + English order with a spoken follow-up (regular or family pack) |
+| Noisy background | Low-confidence speech: the mic turns amber and asks you to repeat |
+| Branch clarification | Two branches nearby: BoloBite asks which one before adding anything |
+| Voice cart edit | "Make it two filter coffee instead" updates the order |
+| Say "Place order" | Confirms with Cash on Delivery and reads out live tracking |
+
+## What it does
+
+1. **Listen:** one large mic button, a live waveform and a live transcript.
+2. **Understand:** matches restaurants and dishes, including spellings like biryani/biriyani, dosa/dosai and paneer/panir, and number words in English, Hindi and Telugu.
+3. **Read back:** says the restaurant, items, total and delivery time, and shows a large order card.
+4. **Ask, never guess:** asks about portion sizes and branches instead of guessing.
+5. **Confirm and track:** "Place order" confirms, then each update is spoken aloud.
+
+## Accessibility
+
+- Text and controls meet WCAG 2.2 AA contrast (dark text 17.9:1, white on the mic button 4.6:1).
+- 18px body text, 48px touch targets, visible focus rings and support for reduced motion.
+
+## Tech
+
+Plain HTML, CSS and JavaScript with no build step. It uses the browser's Web Speech API (`SpeechRecognition` for listening, `speechSynthesis` for speaking) and is served by nginx in Docker.
+
+## Notes
+
+This is a prototype. The restaurants, menus and prices are made-up demo data, and no real orders or payments are made. Speech recognition in the browser depends on the browser: Chrome and Edge support it, while some browsers don't. The demo presets work everywhere.
