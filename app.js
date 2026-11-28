@@ -386,7 +386,7 @@ function joinResults(results) {
   return acc.trim();
 }
 function startListening() {
-  if (!SR) { speak("Voice isn't supported in this browser. Type your order below, or open this page in Chrome or Safari.", 'warn'); el.typed?.focus(); return; }
+  if (!SR) { speak("Voice isn't supported in this browser. Please open BoloBite in Chrome or Safari.", 'warn'); return; }
   const r = new SR(); rec = r;
   r.lang = el.lang.value; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
   let done = false, quiet = null, lastInterim = '';
@@ -417,20 +417,17 @@ function startListening() {
   };
   r.onerror = ev => {
     if (done) return; if (lastInterim && ev.error !== 'not-allowed') return finish(lastInterim, 0); end();
-    const msg = { 'not-allowed': 'Microphone is blocked. Allow it for this site (tap the lock icon by the address), then tap the mic again.', 'service-not-allowed': 'Voice is turned off on this device. On iPhone, turn on Dictation in Settings › General › Keyboard, or type your order below.', 'no-speech': "I didn't hear anything. Tap the mic and speak a little closer.", 'audio-capture': 'No microphone found. Check it is connected, or type your order below.', network: 'Voice needs an internet connection. Check it and try again, or type your order below.', 'language-not-supported': 'This language isn’t supported here. Switch to English and try again.' }[ev.error] || "I couldn't hear you. Please tap the mic and try again.";
+    const msg = { 'not-allowed': 'Microphone is blocked. Allow it for this site (tap the lock icon by the address), then tap the mic again.', 'service-not-allowed': 'Voice is turned off on this device. On iPhone, turn on Dictation in Settings › General › Keyboard.', 'no-speech': "I didn't hear anything. Tap the mic and speak a little closer.", 'audio-capture': 'No microphone found. Please check it is connected.', network: 'Voice needs an internet connection. Please check it and try again.', 'language-not-supported': 'This language isn’t supported here. Switch to English and try again.' }[ev.error] || "I couldn't hear you. Please tap the mic and try again.";
     if (ev.error !== 'aborted') speak(msg, 'warn');
   };
   r.onend = () => { if (!done) { lastInterim ? finish(lastInterim, 0) : (end(), speak("I didn't hear anything. Tap the mic and speak a little closer.", 'warn')); } };
-  try { r.start(); } catch (err) { end(); speak("The mic couldn't start. Tap it again, or type your order below.", 'warn'); }
+  try { r.start(); } catch (err) { end(); speak("The mic couldn't start. Please tap it again.", 'warn'); }
 }
 el.mic.addEventListener('click', () => {
   if (rec) { const r = rec; try { r.stop(); } catch (_) {} setTimeout(() => { if (rec === r) { try { r.abort(); } catch (_) {} rec = null; wave(false); micState(''); } }, 1500); return; }
   el.say.textContent = ''; el.say.className = 'say'; startListening();
 });
-// typing works everywhere, even where the browser has no voice support
-el.typeform = document.getElementById('typeform'); el.typed = document.getElementById('typed');
-el.typeform?.addEventListener('submit', e => { e.preventDefault(); const v = el.typed.value.trim(); if (!v) return; el.typed.value = ''; viaVoice = false; el.heard.textContent = '“' + v + '”'; handle(v); });
-if (!SR) { el.hint.textContent = 'Type below'; }
+
 
 // ---------- home carousel: every restaurant with its dishes ----------
 function carousel() {
