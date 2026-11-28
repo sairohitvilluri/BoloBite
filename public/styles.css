@@ -241,12 +241,4 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 @media (prefers-reduced-motion:reduce){.bike,.wheel,.dash,.far,.wind{animation:none}}
 .wheel{transform-box:fill-box;transform-origin:center}
 .ride{height:clamp(160px,42vw,230px)}
-/* ---------- type-your-order fallback ---------- */
-.voice{grid-template-areas:"say mic" "heard mic" "wave hint" "type type"}
-.typebar{grid-area:type;display:flex;gap:8px;margin-top:8px}
-.typebar input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #8A776E;background:var(--card);color:var(--ink)}
-.typebar input::placeholder{color:var(--muted)}
-.typebar input:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
-.typebar button{font:inherit;font-size:15px;font-weight:800;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--brand);color:#fff;cursor:pointer}
-.typebar button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-@media (orientation:landscape) and (max-height:540px){.typebar{margin-top:4px}}
+
