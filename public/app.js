@@ -12,7 +12,7 @@ const RESTAURANTS = [
   { id: 'burger', name: 'Burgers', cuisine: 'Fries · Shakes', aliases: ['burgers place', 'burger place', 'burger shop', 'burger joint', 'burgers restaurant'], branches: [{ area: 'Hitech City', km: 1.6, eta: 30 }],
     menu: ['classic burger', 'cheese burger', 'chicken burger', 'french fries', 'chocolate shake'] },
   { id: 'pizza', name: 'Pizzas', cuisine: 'Italian · Pasta', aliases: ['pizza place', 'pizzas place', 'pizza shop', 'pizzeria', 'italian'], branches: [{ area: 'Jubilee Hills', km: 2.9, eta: 40 }],
-    menu: ['margherita pizza', 'farmhouse pizza', 'garlic bread', 'white sauce pasta'] },
+    menu: ['margherita pizza', 'garden veg pizza', 'garlic bread', 'white sauce pasta'] },
   { id: 'wok', name: 'Chinese', cuisine: 'Indo-Chinese · Noodles', aliases: ['chinese', 'chinese place', 'indo chinese', 'चाइनीज़', 'చైనీస్'], branches: [{ area: 'Kondapur', km: 2.2, eta: 35 }],
     menu: ['veg fried rice', 'chicken noodles', 'gobi manchurian', 'chilli chicken'] },
   { id: 'chai', name: 'Chai & Snacks', cuisine: 'Tea · Street snacks', aliases: ['chai and snacks', 'chai snacks', 'chai place', 'chai shop', 'chai stall', 'tea stall', 'tea shop', 'snacks'], branches: [{ area: 'Madhapur', km: 0.6, eta: 20 }],
@@ -31,7 +31,7 @@ const DISHES = {
   'french fries': { veg: true, price: 99, aliases: ['french fries', 'fries', 'finger chips', 'फ्राइज़', 'ఫ్రైస్'] },
   'chocolate shake': { veg: true, price: 129, aliases: ['chocolate shake', 'chocolate milkshake', 'milkshake', 'shake'] },
   'margherita pizza': { veg: true, price: 249, aliases: ['margherita pizza', 'margarita pizza', 'margherita', 'margarita', 'cheese pizza'] },
-  'farmhouse pizza': { veg: true, price: 329, aliases: ['farmhouse pizza', 'farm house pizza', 'farmhouse', 'veg pizza'] },
+  'garden veg pizza': { veg: true, price: 329, aliases: ['garden veg pizza', 'garden pizza', 'veg garden pizza', 'veggie pizza', 'veg pizza', 'vegetable pizza'] },
   'garlic bread': { veg: true, price: 119, aliases: ['garlic bread', 'garlic breads'] },
   'white sauce pasta': { veg: true, price: 219, aliases: ['white sauce pasta', 'pasta', 'alfredo pasta'] },
   'veg fried rice': { veg: true, price: 160, aliases: ['veg fried rice', 'fried rice', 'vegetable fried rice', 'फ्राइड राइस', 'ఫ్రైడ్ రైస్'] },
@@ -47,7 +47,7 @@ const NUM = { irantu: 2, irendu: 2, moonu: 3, mundru: 3, tin: 3, mudu: 3, munu: 
 // words that could mean more than one dish: ask which one instead of guessing
 const GENERIC = {
   burger: { aliases: ['burger', 'burgers', 'बर्गर', 'బర్గర్'], dishes: ['classic burger', 'cheese burger', 'chicken burger'], q: 'Which burger would you like?' },
-  pizza: { aliases: ['pizza', 'pizzas', 'पिज़्ज़ा', 'पिज्जा', 'పిజ్జా'], dishes: ['margherita pizza', 'farmhouse pizza'], q: 'Which pizza would you like?' },
+  pizza: { aliases: ['pizza', 'pizzas', 'पिज़्ज़ा', 'पिज्जा', 'పిజ్జా'], dishes: ['margherita pizza', 'garden veg pizza'], q: 'Which pizza would you like?' },
 };
 const ORD = { first: 0, '1st': 0, pehla: 0, pehli: 0, pehle: 0, modati: 0, modatidi: 0, second: 1, '2nd': 1, dusra: 1, dusri: 1, doosra: 1, doosri: 1, rendava: 1, rendavadi: 1, third: 2, '3rd': 2, teesra: 2, teesri: 2, last: -1 };
 const TITLE = s => s.replace(/\b\w/g, c => c.toUpperCase());
@@ -245,7 +245,7 @@ function answer(t, fresh) {
   for (const it of S.items.filter(i => i.from)) {
     const G = GENERIC[it.from];
     // "cheese", "the chicken one", "make it margherita", or (right after it was auto-picked) "cheese burger"
-    let hit = !specific.length ? G.dishes.find(d => d.replace(' ' + it.from, '').split(' ').every(x => w.some(y => sim(x, y) >= 0.75))) : null;
+    let hit = !specific.length ? G.dishes.find(d => d.replace(' ' + it.from, '').split(' ').some(x => x.length > 2 && w.some(y => sim(x, y) >= 0.75))) : null;
     if (!hit && !specific.length && ord !== undefined && it === S.items.filter(i => i.from).slice(-1)[0]) hit = G.dishes[ord < 0 ? G.dishes.length - 1 : ord] || null;
     if (!hit && it === fresh && !adding && specific.length === 1 && G.dishes.includes(specific[0].name) && w.length <= 4) hit = specific[0].name;
     if (hit && hit !== it.name) { const same = S.items.find(x => x !== it && x.name === hit); if (same) { same.qty += it.qty; same.from = it.from; S.items = S.items.filter(x => x !== it); } else it.name = hit; S.last = hit; answer.resolved.push(hit); filled = true; break; }

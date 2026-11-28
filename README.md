@@ -83,3 +83,4 @@ Plain HTML, CSS and JavaScript with no build step. It uses the browser's Web Spe
 This is a prototype. The restaurants, menus and prices are made-up demo data, and no real orders or payments are made. Speech recognition in the browser depends on the browser: Chrome, Edge and Safari support it, while Firefox and in-app browsers don't. The demo presets work everywhere.
 
 **Names:** all restaurant names are plain food words (Biryani, Tiffins, Burgers, Pizzas, Chinese, Chai & Snacks) used as demo data. None of them is a real business or brand.
+Food names are generic dish names; the logo, food illustrations and all code are original to this project, with no third-party images, fonts or libraries.
