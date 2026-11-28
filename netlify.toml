@@ -1,0 +1,10 @@
+# Netlify: serve the static prototype from /public (no build step).
+# Docker (docker compose up) is unaffected.
+[build]
+  publish = "public"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Permissions-Policy = "microphone=(self)"
