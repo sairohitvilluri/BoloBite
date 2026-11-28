@@ -132,31 +132,38 @@ function total() {
 const price = i => (DISHES[i.name].price + (i.opt ? DISHES[i.name].options.choices[i.opt] : 0)) * i.qty;
 const vdot = n => `<span class="vd ${DISHES[n].veg ? 'v' : 'n'}" role="img" aria-label="${DISHES[n].veg ? 'Veg' : 'Non-veg'}"></span>`;
 const initials = n => n.replace("'", '').split(' ').filter(w => /\w/.test(w) && !/^(of|the|and|&)$/i.test(w)).map(w => w[0].toUpperCase()).join('').slice(0, 2);
+let shownRest = null;
 function render(flash) {
+  if ((S.rest?.id || null) !== shownRest) { shownRest = S.rest?.id || null; window.scrollTo(0, 0); }
   if (!S.rest) { el.card.hidden = true; el.hello.hidden = false; return; }
   el.hello.hidden = true; el.track.hidden = true; el.card.hidden = false;
   const b = S.branch, t = total();
-  const head = `<div class="rhead"><button class="back" type="button" data-act="home" aria-label="Back to all restaurants">‹</button><div class="ravatar" aria-hidden="true">${initials(S.rest.name)}</div><div><div class="rest">${S.rest.name}</div><div class="meta">${b ? b.area + ' · ' + b.km + ' km' : 'Choose a branch'}</div></div>${b ? `<span class="eta">${b.eta} min</span>` : ''}</div>`;
+  const th = THEME[S.rest.id] || '';
+  const head = `<div class="mhero ${th}"><button class="back" type="button" data-act="home" aria-label="Back to all restaurants">‹</button>${dishArt(S.rest.menu[0], 'mart')}<div class="mtxt"><h2 class="rest">${S.rest.name}</h2><p class="meta">${S.rest.cuisine} · ${b ? b.area + ' · ' + b.km + ' km' : 'Choose a branch'}</p></div>${b ? `<span class="eta">${b.eta} min</span>` : ''}</div>`;
+  el.card.className = 'card ' + th;
+  const MENU = `<h3 class="mtitle">${S.items.length ? 'Add more' : 'Menu'}</h3>${S.items.length ? '' : `<p class="empty">Say what you'd like, or tap Add.</p>`}<ul class="menu">${S.rest.menu.map(n => `<li><span class="mthumb">${dishArt(n)}</span><span class="minfo"><span class="mname">${vdot(n)}${TITLE(n)}</span><span class="mdesc">${DESC[n] || ''}</span><b class="mprice">₹${DISHES[n].price}</b></span><button class="addb" type="button" data-add="${n}" aria-label="Add ${TITLE(n)}">Add</button></li>`).join('')}</ul>`;
   if (!S.items.length) {
-    el.card.innerHTML = head + `<p class="empty">Say what you'd like, or tap a dish to add it.</p><ul class="menu">${S.rest.menu.map(n => `<li><span class="dish">${vdot(n)}<span>${TITLE(n)}<span class="opt">₹${DISHES[n].price}</span></span></span><button class="addb" type="button" data-add="${n}" aria-label="Add ${TITLE(n)}">Add</button></li>`).join('')}</ul>`;
+    el.card.innerHTML = head + `<div class="mbody">${MENU}</div>`;
   } else {
-    el.card.innerHTML = head + `<ul>${S.items.map(i => `<li><span class="dish">${vdot(i.name)}<span>${i.qty} × ${TITLE(i.name)}${i.opt ? `<span class="opt">${TITLE(i.opt)}</span>` : ''}</span></span><b>₹${price(i)}</b></li>`).join('')}</ul>
+    el.card.innerHTML = head + `<div class="mbody"><h3 class="mtitle">Your order</h3><ul class="cart">${S.items.map(i => `<li><span class="dish"><span class="mthumb sm">${dishArt(i.name)}</span>${vdot(i.name)}<span>${i.qty} × ${TITLE(i.name)}${i.opt ? `<span class="opt">${TITLE(i.opt)}</span>` : ''}</span></span><b>₹${price(i)}</b></li>`).join('')}</ul>
   <div class="tot"><span>Total</span><span>₹${t.all}</span></div><div class="subtot">Items ₹${t.sub} · GST ₹${t.tax} · Delivery ₹${t.del}</div><span class="pay">Cash on Delivery</span>
-  ${S.pending ? `<div class="ask">${S.pending.q}<div class="choices">${S.pending.choices.map(c => `<span>${c}</span>`).join('')}</div></div>` : ''}`;
+  ${S.pending ? `<div class="ask">${S.pending.q}<div class="choices">${S.pending.choices.map(c => `<button type="button" data-choice="${c.split(' · ')[0]}">${c}</button>`).join('')}</div></div>` : ''}
+  ${S.stage === 'confirm' ? `<div class="confirm" role="group" aria-label="Confirm your order"><p>Ready to order? Check your items, then confirm.</p><button class="placeb" type="button" data-act="place">Place order · ₹${t.all}</button><button class="editb" type="button" data-act="edit">Edit order</button></div>` : ''}${S.stage === 'confirm' ? '' : '<div class="more">' + MENU + '</div>'}</div>`;
   }
   if (flash) { el.card.classList.remove('flash'); void el.card.offsetWidth; el.card.classList.add('flash'); }
 }
 function summary() {
   const t = total(); const list = S.items.map(i => `${i.qty} ${TITLE(i.name)}${i.qty > 1 && !/s$/.test(i.name) ? 's' : ''}${i.opt ? ' (' + i.opt + ')' : ''}`).join(' and ');
-  return `Adding ${list} from ${S.rest.name}. Total is ${t.all} rupees, arriving in ${S.branch.eta} minutes.`;
+  return `${list} from ${S.rest.name}. ${t.all} rupees, ${S.branch.eta} minutes. Tap or say Place order.`;
 }
-async function askNext() {
+async function askNext(pre = '') {
+  const P = x => (pre ? pre + ' ' : '') + x;
   const need = S.items.find(i => DISHES[i.name].options && !i.opt);
-  if (!S.branch) { S.pending = { kind: 'branch', q: `Did you mean ${S.rest.name} ${S.rest.branches[0].area} or ${S.rest.branches[1].area}?`, choices: S.rest.branches.map(b => `${b.area} · ${b.km} km`) }; render(); return speak(S.pending.q); }
-  if (need) { S.pending = { kind: 'opt', item: need, q: `${TITLE(need.name)}: ${DISHES[need.name].options.q}`, choices: Object.keys(DISHES[need.name].options.choices).map(TITLE) }; render(); return speak(S.pending.q); }
+  if (!S.branch) { S.pending = { kind: 'branch', q: `Did you mean ${S.rest.name} ${S.rest.branches[0].area} or ${S.rest.branches[1].area}?`, choices: S.rest.branches.map(b => `${b.area} · ${b.km} km`) }; render(); return speak(P(S.pending.q)); }
+  if (need) { S.pending = { kind: 'opt', item: need, q: `${TITLE(need.name)}: ${DISHES[need.name].options.q}`, choices: Object.keys(DISHES[need.name].options.choices).map(TITLE) }; render(); return speak(P(S.pending.q)); }
   S.pending = null; S.stage = 'confirm'; render(true);
-  await speak(summary());
-  return speak("Say 'Place order' to confirm with Cash on Delivery, or say 'Change' to edit.");
+  requestAnimationFrame(() => document.querySelector('.confirm')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+  return speak(P(summary()));
 }
 
 async function handle(text) {
@@ -167,17 +174,18 @@ async function handle(text) {
   // edits and commands
   if (/\b(cancel|start over)\b/.test(t)) { reset(); return speak('Okay, I cleared your order. What would you like to eat?'); }
   if (S.stage === 'confirm' && isConfirm(t)) return place();
+  if (/^ (change|edit|wait|ruko|aagu|badlo)( it| order| the order| my order)? $/.test(t) && S.items.length) { S.stage = 'build'; render(); return speak('Sure. Say what to add, remove or change.'); }
   const rem = t.match(/(?:remove|delete|no) (?:the )?(.+)/);
-  if (rem && S.items.length) { const it = findItems(' ' + rem[1] + ' '); const k = it[0]?.name; if (k && S.items.find(i => i.name === k)) { S.items = S.items.filter(i => i.name !== k); render(true); if (!S.items.length) { S.stage = 'build'; return speak(`Removed ${TITLE(k)}. Your order is empty, so say what you'd like.`); } await speak(`Removed ${TITLE(k)}.`); return askNext(); } }
+  if (rem && S.items.length) { const it = findItems(' ' + rem[1] + ' '); const k = it[0]?.name; if (k && S.items.find(i => i.name === k)) { S.items = S.items.filter(i => i.name !== k); render(true); if (!S.items.length) { S.stage = 'build'; return speak(`Removed ${TITLE(k)}. Your order is empty, so say what you'd like.`); } return askNext(`Removed ${TITLE(k)}.`); } }
   // "make it two", "make it three cheese burgers", "change it to 2"
   const mk = t.match(/(?:make it|make that|change it to|change to) (\w+)\s*(.*?)\s*(?:instead)?\s*$/);
   if (mk && S.items.length && NUM[mk[1]]) {
     const n = NUM[mk[1]]; const named = mk[2] ? findItems(' ' + mk[2] + ' ')[0] : null;
     const word = (mk[2] || '').split(' ').map(w => w.replace(/(es|s)$/, '')).filter(w => w.length > 2);
     const f = (named && S.items.find(i => i.name === named.name)) || (word.length && S.items.find(i => word.some(w => i.name.includes(w)))) || S.items.find(i => i.name === S.last) || S.items[S.items.length - 1];
-    f.qty = n; S.last = f.name; render(true); await speak(`Changed to ${n} ${TITLE(f.name)}${n > 1 && !/s$/.test(f.name) ? 's' : ''}.`); return askNext();
+    f.qty = n; S.last = f.name; render(true); return askNext(`Changed to ${n} ${TITLE(f.name)}${n > 1 && !/s$/.test(f.name) ? 's' : ''}.`);
   }
-  if (/\b(one more|another one|add one more|ek aur|inko okati)\b/.test(t) && S.items.length && !findItems(t).length) { const f = S.items.find(i => i.name === S.last) || S.items[S.items.length - 1]; f.qty += 1; render(true); await speak(`Added one more ${TITLE(f.name)}.`); return askNext(); }
+  if (/\b(one more|another one|add one more|ek aur|inko okati)\b/.test(t) && S.items.length && !findItems(t).length) { const f = S.items.find(i => i.name === S.last) || S.items[S.items.length - 1]; f.qty += 1; render(true); return askNext(`Added one more ${TITLE(f.name)}.`); }
   // new order or adding to the current one
   const items = findItems(t);
   const named = findRestaurant(t);
@@ -191,7 +199,7 @@ async function handle(text) {
   const bad = items.filter(i => !rr.menu.includes(i.name));
   if (bad.length) return speak(`${rr.name} doesn't serve ${TITLE(bad[0].name)}. You can get it from ${(RESTAURANTS.find(x => x.menu.includes(bad[0].name)) || {}).name || 'another restaurant'}.`);
   if (S.rest && S.rest.id === rr.id && S.stage !== 'tracking') { for (const i of items) { const f = S.items.find(x => x.name === i.name); f ? (f.qty += i.qty) : S.items.push(i); } }
-  else { if (S.items.length && S.rest && S.rest.id !== rr.id) await speak(`Starting a new order from ${rr.name}.`); S.rest = rr; S.branch = findBranch(rr, t); S.items = items; }
+  else { if (S.items.length && S.rest && S.rest.id !== rr.id) el.say.textContent = `Starting a new order from ${rr.name}.`; S.rest = rr; S.branch = findBranch(rr, t); S.items = items; }
   S.last = items[items.length - 1].name;
   S.stage = 'build'; render(true); return askNext();
 }
@@ -200,8 +208,8 @@ async function place() {
   S.stage = 'tracking'; el.card.hidden = true; el.track.hidden = false;
   const steps = [`Your order is accepted by ${S.rest.name}`, 'Rider has picked up your food', 'Arriving at your door in 5 minutes'];
   const draw = n => { el.track.innerHTML = `<span class="ok">✓ Order placed</span><h2>${S.rest.name}</h2><p>₹${total().all} · Cash on Delivery · ${S.branch.eta} min</p><ol class="steps">${['Accepted', 'Picked up', 'Arriving'].map((s, i) => `<li class="${i < n ? 'done' : i === n ? 'now' : ''}"><i>${i < n ? '✓' : i + 1}</i>${s}</li>`).join('')}</ol>`; };
-  draw(0); await speak('Order placed. I will tell you each update.');
-  for (let i = 0; i < 3; i++) { draw(i + 1); await speak(steps[i]); await sleep(700); }
+  const id = S.rest.id; draw(0); await speak('Order placed. I will tell you each update.');
+  for (let i = 0; i < 3; i++) { await sleep(1800); if (S.stage !== 'tracking' || S.rest?.id !== id) return; draw(i + 1); speak(steps[i]); }
 }
 function reset() { S = { rest: null, branch: null, items: [], pending: null, stage: 'idle', last: null }; el.track.hidden = true; el.heard.textContent = ''; el.say.textContent = ''; el.say.className = 'say'; render(); }
 
@@ -214,44 +222,60 @@ async function noisy(text) {
 
 // ---------- real microphone (where the browser supports it) ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+const understood = txt => { const t = norm(txt); return findItems(t).length * 2 + (findRestaurant(t) ? 1 : 0) + (isConfirm(t) && S.stage === 'confirm' ? 2 : 0) + (S.pending ? 1 : 0); };
 el.mic.addEventListener('click', () => {
   if (!SR) return speak("Voice input isn't available in this browser. Try Chrome, or use the demo presets below.", 'warn');
-  if (el.mic.classList.contains('on')) return;
-  const rec = new SR(); rec.lang = el.lang.value; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
-  let finalDone = false;
-  micState('on'); wave(true);
-  rec.onresult = e => {
-    const r = e.results[e.results.length - 1]; el.heard.textContent = '“' + r[0].transcript + '”';
-    if (!r.isFinal) return; finalDone = true; wave(false); micState('');
-    // pick the alternative that the app understands best
-    const alts = Array.from(r).map(a => ({ text: a.transcript, conf: a.confidence || 0 }));
-    const score = a => { const t = norm(a.text); return findItems(t).length * 2 + (findRestaurant(t) ? 1 : 0) + (isConfirm(t) ? 1 : 0) + (S.pending ? 1 : 0); };
-    const best = alts.slice().sort((x, y) => score(y) - score(x) || y.conf - x.conf)[0];
-    el.heard.textContent = '“' + best.text + '”';
-    if (best.conf && best.conf < 0.35 && !score(best)) return noisy(best.text);
-    handle(best.text);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = el.lang.value; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  let done = false, quiet = null, lastInterim = '';
+  micState('on'); wave(true); el.say.textContent = ''; el.say.className = 'say';
+  const finish = (text, conf) => {
+    if (done) return; done = true; clearTimeout(quiet); wave(false); micState('');
+    el.heard.textContent = '“' + text + '”'; el.hint.textContent = 'Got it';
+    try { rec && rec.abort(); } catch (_) {}
+    if (conf && conf < 0.35 && !understood(text)) return noisy(text);
+    handle(text);
   };
-  rec.onerror = ev => { wave(false); micState('');
+  rec.onresult = e => {
+    const r = e.results[e.results.length - 1]; const said = Array.from(e.results).map(x => x[0].transcript).join(' ').trim();
+    el.heard.textContent = '“' + said + '”';
+    if (r.isFinal) {
+      const alts = Array.from(r).map(a => ({ text: a.transcript, conf: a.confidence || 0 }));
+      const best = alts.slice().sort((x, y) => understood(y.text) - understood(x.text) || y.conf - x.conf)[0];
+      return finish(best.text, best.conf);
+    }
+    // speed-up: if what we heard so far already makes sense, stop after a short pause instead of waiting for the browser
+    lastInterim = said; clearTimeout(quiet);
+    if (understood(said)) quiet = setTimeout(() => finish(lastInterim, 0), 900);
+  };
+  rec.onerror = ev => { if (done) return; done = true; clearTimeout(quiet); wave(false); micState('');
+    if (ev.error === 'aborted') return;
     const msg = ev.error === 'not-allowed' ? 'Please allow the microphone for this site, then tap the mic again.' : ev.error === 'no-speech' ? "I didn't hear anything. Tap the mic and speak a little closer to the phone." : ev.error === 'network' ? 'Voice needs an internet connection. Please check it and try again.' : "I couldn't hear you. Please tap and try again.";
     speak(msg, 'warn'); };
-  rec.onend = () => { wave(false); if (!finalDone) micState(''); };
+  rec.onend = () => { rec = null; if (!done) { if (lastInterim) return finish(lastInterim, 0); wave(false); micState(''); } };
   rec.start();
 });
 
 // ---------- home carousel: every restaurant with its dishes ----------
 function carousel() {
   const box = document.getElementById('rails'); if (!box) return;
-  box.innerHTML = RESTAURANTS.map(r => { const b = r.branches[0];
-    return `<li class="rcard"><div class="rtop"><div class="ravatar" aria-hidden="true">${initials(r.name)}</div><div><h3>${r.name}</h3><p>${r.cuisine}</p></div></div>
-    <p class="rmeta">${b.km} km · ${b.eta} min${r.branches.length > 1 ? ` · ${r.branches.length} branches` : ''}</p>
-    <ul class="ritems">${r.menu.slice(0, 4).map(n => `<li>${vdot(n)}<span>${TITLE(n)}</span><b>₹${DISHES[n].price}</b></li>`).join('')}</ul>
-    <button class="rgo" type="button" data-rest="${r.id}">Order from here</button></li>`; }).join('');
+  box.innerHTML = RESTAURANTS.map(r => { const b = r.branches[0], veg = r.menu.every(n => DISHES[n].veg);
+    return `<li class="rcard ${THEME[r.id] || ''}"><div class="rban">${dishArt(r.menu[0], 'rart')}<span class="rchips"><span class="rchip">${b.eta} min</span>${veg ? '<span class="rchip veg">Pure veg</span>' : ''}</span><div class="rtxt"><h3>${r.name}</h3><p>${r.cuisine}</p></div></div>
+    <div class="rbody"><p class="rmeta">${b.area} · ${b.km} km${r.branches.length > 1 ? ` · ${r.branches.length} branches` : ''}</p>
+    <ul class="ritems">${r.menu.slice(0, 4).map(n => `<li><span class="mthumb sm">${dishArt(n)}</span><span class="rn">${vdot(n)}${TITLE(n)}</span><b>₹${DISHES[n].price}</b></li>`).join('')}</ul>
+    <button class="rgo" type="button" data-rest="${r.id}" aria-label="Order from ${r.name}">Order from here</button></div></li>`; }).join('');
 }
 document.addEventListener('click', async e => {
   const go = e.target.closest('[data-rest]'), add = e.target.closest('[data-add]'), home = e.target.closest('[data-act="home"]');
   if (go) { const r = RESTAURANTS.find(x => x.id === go.dataset.rest); reset(); S.rest = r; S.branch = r.branches.length === 1 ? r.branches[0] : null; S.stage = 'build'; render(true);
     return speak(`${r.name}. Say what you'd like, like “two ${r.menu[0]}”, or tap a dish.`); }
-  if (add) { const n = add.dataset.add; S.items.push({ name: n, qty: 1, opt: null }); S.last = n; S.stage = 'build'; render(true); return askNext(); }
+  const choice = e.target.closest('[data-choice]'), act = e.target.closest('[data-act]');
+  if (add) { const n = add.dataset.add; const f = S.items.find(i => i.name === n); f ? f.qty++ : S.items.push({ name: n, qty: 1, opt: null }); S.last = n; S.stage = 'build'; render(true); return askNext(); }
+  if (choice) return handle(choice.dataset.choice);
+  if (act?.dataset.act === 'place' && S.stage === 'confirm') { if ('speechSynthesis' in window) speechSynthesis.cancel(); return place(); }
+  if (act?.dataset.act === 'edit') { S.stage = 'build'; render(); return speak('Sure. Say what to add, remove or change, or tap Add.'); }
   if (home) { reset(); }
 });
 carousel();
