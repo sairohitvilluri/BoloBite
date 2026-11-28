@@ -57,9 +57,11 @@ let S = { rest: null, branch: null, items: [], pending: null, stage: 'idle', las
 
 // ---------- speech out ----------
 const FAST = /[?&]fast\b/.test(location.search);
-// replies are shown on screen only (no spoken feedback)
+// no voice feedback: the order card shows everything. Only problems (and answers to "what do you suggest") appear in the bar.
+const PROBLEM = /^(Sorry|That isn|I didn|I couldn|Your order is empty|Those dishes|Voice|Please allow|It sounds|There is no order|Popular|The .* menu is on screen)|doesn.t (serve|have)/;
 function speak(text, cls) {
-  el.say.textContent = text; el.say.className = 'say' + (cls ? ' ' + cls : '');
+  const show = cls === 'warn' || PROBLEM.test(text);
+  el.say.textContent = show ? text : ''; el.say.className = 'say' + (show && cls ? ' ' + cls : '');
   return new Promise(res => setTimeout(res, FAST ? 5 : 250));
 }
 

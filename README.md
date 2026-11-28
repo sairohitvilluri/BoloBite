@@ -43,7 +43,7 @@ It also understands Hindi and Telugu script, near-miss spellings (biriyani, nawa
 
 **Look and feel:** each restaurant has its own food-themed card with illustrated dishes. The layout adapts to phones (swipe carousel), phones held sideways, tablets and desktops (card grid). All text meets WCAG AA contrast.
 
-**Confirming an order:** BoloBite shows its replies as text on screen and doesn't speak. When you name a dish, it adds it straight away and fills in sensible choices: the nearest branch, regular size, and the most popular burger or pizza if you didn't say which. Each choice appears as a chip you can tap or say to change. Say **"place order"** (or "order kar do", "order pettu"), or tap **Place order**, and a thank-you screen appears with an animated delivery scooter and live progress.
+**Confirming an order:** BoloBite has no voice feedback: it doesn't speak, and the order card on screen shows what it understood. The bar under the mic shows only what you said, plus a short note if something went wrong. When you name a dish, it adds it straight away and fills in sensible choices: the nearest branch, regular size, and the most popular burger or pizza if you didn't say which. Each choice appears as a chip you can tap or say to change. Say **"place order"** (or "order kar do", "order pettu"), or tap **Place order**, and a thank-you screen appears with an animated delivery scooter and live progress.
 
 **Talk like a person.** These all work:
 
