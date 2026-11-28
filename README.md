@@ -40,6 +40,11 @@ It also understands Hindi and Telugu script, near-miss spellings (biriyani, nawa
 
 **Restaurants (demo data):** Nawab's Biryani House, Udupi Tiffin Corner, Burger Heaven, Slice of Naples, Wok Express and Chai Point Corner. On Home, swipe the restaurant cards to see each one's dishes and prices, and tap **Order from here** to order by voice or by tapping **Add**.
 
+
+**Look and feel:** each restaurant has its own food-themed card with illustrated dishes. The layout adapts to phones (swipe carousel), phones held sideways, tablets and desktops (card grid). All text meets WCAG AA contrast.
+
+**Confirming an order:** BoloBite reads the order back in one short sentence. A **Place order** button then appears on screen next to **Edit order**, so you can tap it or say "Place order". You can also tap the answers to branch or pack questions.
+
 ## What it does
 
 1. **Listen:** one large mic button, a live waveform and a live transcript.
