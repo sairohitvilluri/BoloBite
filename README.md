@@ -28,6 +28,18 @@ Without Docker Compose: `docker build -t bolobite . && docker run -p 8080:8080 b
 | Voice cart edit | "Make it two filter coffee instead" updates the order |
 | Say "Place order" | Confirms with Cash on Delivery and reads out live tracking |
 
+## Say anything, not just the presets
+
+The app understands free-form orders across six demo restaurants. Try these with the mic or by typing them into the presets' flow:
+
+- *"Order a burger from Burger Heaven"*, then *"make it two"*, *"add french fries"*, *"remove the fries"*, *"one more"*, *"place order"*
+- *"I want a margherita pizza and garlic bread"*, then *"make it three pizzas"*
+- *"Chilli chicken from Wok Express"* · *"Do samose aur ek chai"* · *"Order something from Slice of Naples"*
+
+It also understands Hindi and Telugu script, near-miss spellings (biriyani, nawabs, dhosa) and number words in English, Hindi and Telugu.
+
+**Restaurants (demo data):** Nawab's Biryani House, Udupi Tiffin Corner, Burger Heaven, Slice of Naples, Wok Express and Chai Point Corner. On Home, swipe the restaurant cards to see each one's dishes and prices, and tap **Order from here** to order by voice or by tapping **Add**.
+
 ## What it does
 
 1. **Listen:** one large mic button, a live waveform and a live transcript.

@@ -17,11 +17,12 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 .addr{display:flex;gap:8px;align-items:center;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:48px;font:inherit;font-size:15px;color:var(--muted);text-align:left;width:100%}
 .addr svg{color:var(--brand);flex:none}.addr b{color:var(--ink)}
 
-.stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px 0 6px}
-.hero{background:linear-gradient(145deg,var(--brand),var(--brandDark));color:#fff;border-radius:24px;padding:22px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:12px 0 6px}
+/* hero kept compact so the carousel fits */
+.hero{background:linear-gradient(145deg,var(--brand),var(--brandDark));color:#fff;border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,209,102,.18)}
 .hero .hi{color:var(--sun);font-weight:700;font-size:16px}
-.hero h1{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin-top:4px}
+.hero h1{font-size:24px;line-height:1.15;letter-spacing:-.01em;margin-top:4px}
 .hero .sub{color:var(--cream);font-size:16px;margin-top:8px}
 .try{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 .examples{list-style:none;display:grid;gap:8px}
@@ -59,7 +60,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 .steps li.done:not(:last-child)::before{background:var(--ok)}
 .steps li.now i{border-color:var(--brand);color:var(--brand)}
 
-.voice{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 10px}
+.voice{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 10px;position:sticky;bottom:0;z-index:5;background:linear-gradient(to bottom,rgba(255,248,241,0),var(--bg) 22%);margin:0 -18px;padding-left:18px;padding-right:18px}
 .say{min-height:24px;text-align:center;font-weight:700;font-size:17px}
 .say.warn{background:var(--warnBg);color:var(--warn);border-radius:14px;padding:10px 12px}
 .heard{min-height:20px;color:var(--muted);font-size:15px;text-align:center;font-style:italic}
@@ -79,3 +80,21 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 .presets button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .presets button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* restaurant carousel */
+.railhead{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}
+.railhead h2{font-size:19px;font-weight:800}.railhead span{font-size:14px;color:var(--muted);font-weight:600}
+.rails{list-style:none;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -18px;padding-left:18px;scroll-padding-left:18px}
+.rails::-webkit-scrollbar{display:none}
+.rcard{flex:0 0 270px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.rtop{display:flex;gap:10px;align-items:center}.rtop h3{font-size:17px;line-height:1.2}.rtop p{font-size:14px;color:var(--muted)}
+.rmeta{font-size:14px;color:var(--ok);font-weight:700;margin-top:8px}
+.ritems{list-style:none;margin:8px 0 12px;display:grid;gap:6px;flex:1}
+.ritems li{display:flex;align-items:center;gap:8px;font-size:15px}.ritems li span:not(.vd){flex:1}.ritems b{font-size:15px}
+.ritems .vd{margin-top:0}
+.rgo{font:inherit;font-size:16px;font-weight:700;min-height:44px;border-radius:12px;border:0;background:var(--brand);color:#fff;cursor:pointer}
+.rgo:focus-visible,.addb:focus-visible,.back:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.back{font:inherit;font-size:28px;line-height:1;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
+.empty{color:var(--muted);font-size:16px;margin-top:10px}
+.card ul.menu li{align-items:center}
+.addb{font:inherit;font-size:15px;font-weight:700;min-height:44px;min-width:64px;border-radius:12px;border:1.5px solid var(--brand);background:var(--card);color:var(--brand);cursor:pointer}

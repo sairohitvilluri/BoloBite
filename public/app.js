@@ -5,24 +5,49 @@ const el = { mic: $('#mic'), say: $('#say'), heard: $('#heard'), hint: $('#hint'
 
 // ---------- demo data (fictional restaurants and prices) ----------
 const RESTAURANTS = [
-  { id: 'nawab', name: "Nawab's Biryani House", aliases: ['nawab', 'nawabs', "nawab's", 'navab'], branches: [{ area: 'Madhapur', km: 1.2, eta: 35 }, { area: 'Kondapur', km: 3.4, eta: 45 }],
+  { id: 'nawab', name: "Nawab's Biryani House", cuisine: 'Biryani · North Indian', aliases: ['nawab', 'nawabs', "nawab's", 'navab', 'navabs', 'nawaab', 'नवाब', 'నవాబ్'], branches: [{ area: 'Madhapur', km: 1.2, eta: 35 }, { area: 'Kondapur', km: 3.4, eta: 45 }],
     menu: ['chicken biryani', 'butter naan', 'paneer tikka roll'] },
-  { id: 'udupi', name: 'Udupi Tiffin Corner', aliases: ['udupi', 'south indian', 'tiffin'], branches: [{ area: 'Madhapur', km: 0.8, eta: 25 }],
+  { id: 'udupi', name: 'Udupi Tiffin Corner', cuisine: 'South Indian · Tiffins', aliases: ['udupi', 'udipi', 'south indian', 'tiffin', 'tiffins', 'उडुपी', 'साउथ इंडियन', 'ఉడుపి', 'సౌత్ ఇండియన్', 'టిఫిన్'], branches: [{ area: 'Madhapur', km: 0.8, eta: 25 }],
     menu: ['masala dosa', 'filter coffee', 'parotta'] },
+  { id: 'burger', name: 'Burger Heaven', cuisine: 'Burgers · Fries · Shakes', aliases: ['burger heaven', 'burger haven', 'burgerheaven', 'बर्गर हेवन', 'బర్గర్ హెవెన్'], branches: [{ area: 'Hitech City', km: 1.6, eta: 30 }],
+    menu: ['classic burger', 'cheese burger', 'chicken burger', 'french fries', 'chocolate shake'] },
+  { id: 'pizza', name: 'Slice of Naples', cuisine: 'Pizza · Pasta', aliases: ['slice of naples', 'naples', 'slice', 'pizza place'], branches: [{ area: 'Jubilee Hills', km: 2.9, eta: 40 }],
+    menu: ['margherita pizza', 'farmhouse pizza', 'garlic bread', 'white sauce pasta'] },
+  { id: 'wok', name: 'Wok Express', cuisine: 'Chinese · Indo-Chinese', aliases: ['wok express', 'wok', 'chinese'], branches: [{ area: 'Kondapur', km: 2.2, eta: 35 }],
+    menu: ['veg fried rice', 'chicken noodles', 'gobi manchurian', 'chilli chicken'] },
+  { id: 'chai', name: 'Chai Point Corner', cuisine: 'Chai · Snacks', aliases: ['chai point', 'chai corner', 'chai', 'chai point corner'], branches: [{ area: 'Madhapur', km: 0.6, eta: 20 }],
+    menu: ['masala chai', 'samosa', 'vada pav', 'bun maska'] },
 ];
 const DISHES = {
-  'chicken biryani': { price: 280, aliases: ['chicken biryani', 'chicken biriyani', 'chicken biriani', 'biryani', 'biriyani'], options: { q: 'Regular or family pack?', choices: { regular: 0, 'family pack': 170 } } },
-  'butter naan': { veg: true, price: 60, aliases: ['butter naan', 'butter nan', 'naan', 'nan'] },
-  'paneer tikka roll': { veg: true, price: 150, aliases: ['paneer tikka roll', 'panir tikka roll', 'paneer roll', 'panir roll'] },
-  'masala dosa': { veg: true, price: 90, aliases: ['masala dosa', 'masala dosai', 'dosa', 'dosai'] },
-  'filter coffee': { veg: true, price: 40, aliases: ['filter coffee', 'filter kaapi', 'coffee', 'kaapi'] },
-  'parotta': { veg: true, price: 70, aliases: ['parotta', 'paratha', 'porotta'] },
+  'chicken biryani': { price: 280, aliases: ['chicken biryani', 'chicken biriyani', 'chicken biriani', 'biryani', 'biriyani', 'biriani', 'chicken briyani', 'briyani', 'चिकन बिरयानी', 'बिरयानी', 'बिर्यानी', 'చికెన్ బిర్యానీ', 'బిర్యానీ', 'బిరియాని'], options: { q: 'Regular or family pack?', choices: { regular: 0, 'family pack': 170 } } },
+  'butter naan': { veg: true, price: 60, aliases: ['butter naan', 'butter nan', 'butter nann', 'naan', 'nan', 'बटर नान', 'नान', 'బటర్ నాన్', 'నాన్'] },
+  'paneer tikka roll': { veg: true, price: 150, aliases: ['paneer tikka roll', 'panir tikka roll', 'paneer roll', 'panir roll', 'पनीर टिक्का रोल', 'पनीर रोल', 'పనీర్ రోల్'] },
+  'masala dosa': { veg: true, price: 90, aliases: ['masala dosa', 'masala dosai', 'masala dose', 'dosa', 'dosai', 'dose', 'मसाला डोसा', 'डोसा', 'మసాలా దోస', 'దోస', 'దోశ'] },
+  'filter coffee': { veg: true, price: 40, aliases: ['filter coffee', 'filter kaapi', 'filter kapi', 'coffee', 'kaapi', 'kapi', 'फ़िल्टर कॉफ़ी', 'फिल्टर कॉफी', 'कॉफ़ी', 'कॉफी', 'ఫిల్టర్ కాఫీ', 'కాఫీ'] },
+  'parotta': { veg: true, price: 70, aliases: ['parotta', 'paratha', 'porotta', 'parota', 'पराठा', 'పరోటా'] },
+  'classic burger': { veg: true, price: 149, aliases: ['classic burger', 'veg burger', 'burger', 'burgers', 'बर्गर', 'బర్గర్'] },
+  'cheese burger': { veg: true, price: 179, aliases: ['cheese burger', 'cheeseburger', 'चीज़ बर्गर', 'చీజ్ బర్గర్'] },
+  'chicken burger': { price: 199, aliases: ['chicken burger', 'चिकन बर्गर', 'చికెన్ బర్గర్'] },
+  'french fries': { veg: true, price: 99, aliases: ['french fries', 'fries', 'finger chips', 'फ्राइज़', 'ఫ్రైస్'] },
+  'chocolate shake': { veg: true, price: 129, aliases: ['chocolate shake', 'chocolate milkshake', 'milkshake', 'shake'] },
+  'margherita pizza': { veg: true, price: 249, aliases: ['margherita pizza', 'margarita pizza', 'margherita', 'margarita', 'cheese pizza'] },
+  'farmhouse pizza': { veg: true, price: 329, aliases: ['farmhouse pizza', 'farm house pizza', 'farmhouse', 'veg pizza', 'pizza'] },
+  'garlic bread': { veg: true, price: 119, aliases: ['garlic bread', 'garlic breads'] },
+  'white sauce pasta': { veg: true, price: 219, aliases: ['white sauce pasta', 'pasta', 'alfredo pasta'] },
+  'veg fried rice': { veg: true, price: 160, aliases: ['veg fried rice', 'fried rice', 'vegetable fried rice', 'फ्राइड राइस', 'ఫ్రైడ్ రైస్'] },
+  'chicken noodles': { price: 190, aliases: ['chicken noodles', 'chicken hakka noodles', 'noodles', 'hakka noodles', 'नूडल्स', 'నూడుల్స్'] },
+  'gobi manchurian': { veg: true, price: 170, aliases: ['gobi manchurian', 'gobhi manchurian', 'manchurian', 'mancurian'] },
+  'chilli chicken': { price: 220, aliases: ['chilli chicken', 'chili chicken', 'चिली चिकन', 'చిల్లీ చికెన్'] },
+  'masala chai': { veg: true, price: 30, aliases: ['masala chai', 'chai', 'tea', 'masala tea', 'चाय', 'టీ', 'చాయ్'] },
+  'samosa': { veg: true, price: 25, aliases: ['samosa', 'samosas', 'samoosa', 'समोसा', 'సమోసా'] },
+  'vada pav': { veg: true, price: 40, aliases: ['vada pav', 'vada pao', 'wada pav', 'वड़ा पाव', 'వడా పావ్'] },
+  'bun maska': { veg: true, price: 45, aliases: ['bun maska', 'bun maskaa', 'bun butter'] },
 };
-const NUM = { one: 1, a: 1, an: 1, ek: 1, oka: 1, okka: 1, onnu: 1, ondu: 1, two: 2, do: 2, rendu: 2, irandu: 2, eradu: 2, three: 3, teen: 3, moodu: 3, moonu: 3, four: 4, char: 4, naalugu: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
+const NUM = { five: 5, six: 6, panch: 5, aidu: 5, another: 1, more: 1, 'एक': 1, 'दो': 2, 'तीन': 3, 'ఒక': 1, 'ఒకటి': 1, 'రెండు': 2, 'మూడు': 3, won: 1, to: 2, too: 2, tu: 2, one: 1, a: 1, an: 1, ek: 1, oka: 1, okka: 1, onnu: 1, ondu: 1, two: 2, do: 2, rendu: 2, irandu: 2, eradu: 2, three: 3, teen: 3, moodu: 3, moonu: 3, four: 4, char: 4, naalugu: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
 const TITLE = s => s.replace(/\b\w/g, c => c.toUpperCase());
 
 // ---------- state ----------
-let S = { rest: null, branch: null, items: [], pending: null, stage: 'idle' };
+let S = { rest: null, branch: null, items: [], pending: null, stage: 'idle', last: null };
 
 // ---------- speech out ----------
 function speak(text, cls) {
@@ -60,41 +85,69 @@ async function hear(text) {
 }
 
 // ---------- understanding ----------
-function norm(t) { return ' ' + t.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ') + ' '; }
-function findRestaurant(t) {
-  for (const r of RESTAURANTS) if (r.aliases.some(a => t.includes(' ' + a))) return r;
-  return null;
+function norm(t) { return ' ' + t.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}' ]/gu, ' ').replace(/'s\b/g, 's').replace(/\s+/g, ' ').trim() + ' '; }
+// similarity 0..1 using edit distance, so near-misses like "biriyani", "nawabs", "dhosa" still match
+function sim(a, b) {
+  if (a === b) return 1; const m = a.length, n = b.length; if (!m || !n) return 0;
+  let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return 1 - p[n] / Math.max(m, n);
 }
-function findBranch(r, t) { return r.branches.find(b => t.includes(' ' + b.area.toLowerCase())) || (r.branches.length === 1 ? r.branches[0] : null); }
+// find an alias in the words: exact first, then the closest window of the same length
+function locate(words, alias) {
+  const aw = norm(alias).trim().split(' '), k = aw.length, target = aw.join(' ');
+  let best = { score: 0, at: -1 };
+  for (let i = 0; i + k <= words.length; i++) {
+    const win = words.slice(i, i + k).join(' ');
+    const sc = win === target ? 1 : (target.length >= 4 ? sim(win, target) : 0);
+    if (sc > best.score) best = { score: sc, at: i, k };
+  }
+  return best.score >= (target.length >= 7 ? 0.74 : 0.8) ? best : null;
+}
+function findRestaurant(t) {
+  const w = t.trim().split(' '); let best = null;
+  for (const r of RESTAURANTS) for (const a of r.aliases) { const h = locate(w, a); if (h && (!best || h.score > best.score)) best = { r, score: h.score }; }
+  return best && best.r;
+}
+function findBranch(r, t) { const w = t.trim().split(' '); return r.branches.find(b => locate(w, b.area.toLowerCase())) || (r.branches.length === 1 ? r.branches[0] : null); }
 function findItems(t) {
-  const out = []; let rest = t;
+  const words = t.trim().split(' '); const used = new Array(words.length).fill(false); const out = [];
   const keys = Object.keys(DISHES).flatMap(k => DISHES[k].aliases.map(a => [k, a])).sort((x, y) => y[1].length - x[1].length);
   for (const [k, a] of keys) {
-    const re = new RegExp('(?:\\b(\\w+)\\s+)?' + a.replace(/ /g, '\\s+') + 's?\\b');
-    const m = rest.match(re);
-    if (m && !out.find(o => o.name === k)) { out.push({ name: k, qty: NUM[m[1]] || 1, opt: null }); rest = rest.replace(m[0], ' '); }
+    if (out.find(o => o.name === k)) continue;
+    const h = locate(words, a); if (!h) continue;
+    if (used.slice(h.at, h.at + h.k).some(Boolean)) continue;
+    for (let i = h.at; i < h.at + h.k; i++) used[i] = true;
+    let qty = 1; for (let back = 1; back <= 2; back++) { const q = NUM[words[h.at - back]]; if (q) { qty = q; break; } }
+    out.push({ name: k, qty, opt: null });
   }
   return out;
 }
-function isConfirm(t) { return /(place( the)? order|order kar do|haan|confirm|yes|pettu|pannunga|order cheyyi)/.test(t); }
+function isConfirm(t) { return / (place( the| my)? order|please order|order (kar|kardo|kar do|pettu|cheyyi|cheyyandi)|confirm|yes|yeah|ok|okay|done|haan|han|pettu|हाँ|हां|ऑर्डर कर दो|అవును|ఆర్డర్ చేయి) /u.test(' ' + t.trim() + ' '); }
 
 function total() {
   const sub = S.items.reduce((s, i) => s + (DISHES[i.name].price + (i.opt ? DISHES[i.name].options.choices[i.opt] : 0)) * i.qty, 0);
   const tax = Math.round(sub * 0.05), del = 30; return { sub, tax, del, all: sub + tax + del };
 }
+const price = i => (DISHES[i.name].price + (i.opt ? DISHES[i.name].options.choices[i.opt] : 0)) * i.qty;
+const vdot = n => `<span class="vd ${DISHES[n].veg ? 'v' : 'n'}" role="img" aria-label="${DISHES[n].veg ? 'Veg' : 'Non-veg'}"></span>`;
+const initials = n => n.replace("'", '').split(' ').filter(w => /\w/.test(w) && !/^(of|the|and|&)$/i.test(w)).map(w => w[0].toUpperCase()).join('').slice(0, 2);
 function render(flash) {
   if (!S.rest) { el.card.hidden = true; el.hello.hidden = false; return; }
   el.hello.hidden = true; el.track.hidden = true; el.card.hidden = false;
   const b = S.branch, t = total();
-  const ini = S.rest.name.split(' ').map(w => w[0]).join('').slice(0, 2).replace("'", '');
-  el.card.innerHTML = `<div class="rhead"><div class="ravatar" aria-hidden="true">${ini}</div><div><div class="rest">${S.rest.name}</div><div class="meta">${b ? b.area + ' · ' + b.km + ' km' : 'Choose a branch'}</div></div>${b ? `<span class="eta">${b.eta} min</span>` : ''}</div>
-  <ul>${S.items.map(i => `<li><span class="dish"><span class="vd ${DISHES[i.name].veg ? 'v' : 'n'}" role="img" aria-label="${DISHES[i.name].veg ? 'Veg' : 'Non-veg'}"></span><span>${i.qty} × ${TITLE(i.name)}${i.opt ? `<span class="opt">${TITLE(i.opt)}</span>` : ''}</span></span><b>₹${(DISHES[i.name].price + (i.opt ? DISHES[i.name].options.choices[i.opt] : 0)) * i.qty}</b></li>`).join('')}</ul>
+  const head = `<div class="rhead"><button class="back" type="button" data-act="home" aria-label="Back to all restaurants">‹</button><div class="ravatar" aria-hidden="true">${initials(S.rest.name)}</div><div><div class="rest">${S.rest.name}</div><div class="meta">${b ? b.area + ' · ' + b.km + ' km' : 'Choose a branch'}</div></div>${b ? `<span class="eta">${b.eta} min</span>` : ''}</div>`;
+  if (!S.items.length) {
+    el.card.innerHTML = head + `<p class="empty">Say what you'd like, or tap a dish to add it.</p><ul class="menu">${S.rest.menu.map(n => `<li><span class="dish">${vdot(n)}<span>${TITLE(n)}<span class="opt">₹${DISHES[n].price}</span></span></span><button class="addb" type="button" data-add="${n}" aria-label="Add ${TITLE(n)}">Add</button></li>`).join('')}</ul>`;
+  } else {
+    el.card.innerHTML = head + `<ul>${S.items.map(i => `<li><span class="dish">${vdot(i.name)}<span>${i.qty} × ${TITLE(i.name)}${i.opt ? `<span class="opt">${TITLE(i.opt)}</span>` : ''}</span></span><b>₹${price(i)}</b></li>`).join('')}</ul>
   <div class="tot"><span>Total</span><span>₹${t.all}</span></div><div class="subtot">Items ₹${t.sub} · GST ₹${t.tax} · Delivery ₹${t.del}</div><span class="pay">Cash on Delivery</span>
   ${S.pending ? `<div class="ask">${S.pending.q}<div class="choices">${S.pending.choices.map(c => `<span>${c}</span>`).join('')}</div></div>` : ''}`;
+  }
   if (flash) { el.card.classList.remove('flash'); void el.card.offsetWidth; el.card.classList.add('flash'); }
 }
 function summary() {
-  const t = total(); const list = S.items.map(i => `${i.qty} ${TITLE(i.name)}${i.qty > 1 ? 's' : ''}${i.opt ? ' (' + i.opt + ')' : ''}`).join(' and ');
+  const t = total(); const list = S.items.map(i => `${i.qty} ${TITLE(i.name)}${i.qty > 1 && !/s$/.test(i.name) ? 's' : ''}${i.opt ? ' (' + i.opt + ')' : ''}`).join(' and ');
   return `Adding ${list} from ${S.rest.name}. Total is ${t.all} rupees, arriving in ${S.branch.eta} minutes.`;
 }
 async function askNext() {
@@ -114,20 +167,32 @@ async function handle(text) {
   // edits and commands
   if (/\b(cancel|start over)\b/.test(t)) { reset(); return speak('Okay, I cleared your order. What would you like to eat?'); }
   if (S.stage === 'confirm' && isConfirm(t)) return place();
-  const rem = t.match(/remove (the )?(.+)/);
-  if (rem && S.items.length) { const it = findItems(' ' + rem[2]); const k = it[0]?.name; if (k && S.items.find(i => i.name === k)) { S.items = S.items.filter(i => i.name !== k); render(true); await speak(`Removed ${TITLE(k)}.`); return askNext(); } }
-  const mk = t.match(/make it (\w+) (.+?)( instead)? $/);
-  if (mk && S.items.length) { const it = findItems(' ' + mk[1] + ' ' + mk[2]); const f = it[0] && S.items.find(i => i.name === it[0].name); if (f) { f.qty = it[0].qty; render(true); await speak(`Changed to ${f.qty} ${TITLE(f.name)}${f.qty > 1 ? 's' : ''}.`); return askNext(); } }
-  // new order
-  const r = findRestaurant(t) || (S.rest && findItems(t).length ? S.rest : null);
+  const rem = t.match(/(?:remove|delete|no) (?:the )?(.+)/);
+  if (rem && S.items.length) { const it = findItems(' ' + rem[1] + ' '); const k = it[0]?.name; if (k && S.items.find(i => i.name === k)) { S.items = S.items.filter(i => i.name !== k); render(true); if (!S.items.length) { S.stage = 'build'; return speak(`Removed ${TITLE(k)}. Your order is empty, so say what you'd like.`); } await speak(`Removed ${TITLE(k)}.`); return askNext(); } }
+  // "make it two", "make it three cheese burgers", "change it to 2"
+  const mk = t.match(/(?:make it|make that|change it to|change to) (\w+)\s*(.*?)\s*(?:instead)?\s*$/);
+  if (mk && S.items.length && NUM[mk[1]]) {
+    const n = NUM[mk[1]]; const named = mk[2] ? findItems(' ' + mk[2] + ' ')[0] : null;
+    const word = (mk[2] || '').split(' ').map(w => w.replace(/(es|s)$/, '')).filter(w => w.length > 2);
+    const f = (named && S.items.find(i => i.name === named.name)) || (word.length && S.items.find(i => word.some(w => i.name.includes(w)))) || S.items.find(i => i.name === S.last) || S.items[S.items.length - 1];
+    f.qty = n; S.last = f.name; render(true); await speak(`Changed to ${n} ${TITLE(f.name)}${n > 1 && !/s$/.test(f.name) ? 's' : ''}.`); return askNext();
+  }
+  if (/\b(one more|another one|add one more|ek aur|inko okati)\b/.test(t) && S.items.length && !findItems(t).length) { const f = S.items.find(i => i.name === S.last) || S.items[S.items.length - 1]; f.qty += 1; render(true); await speak(`Added one more ${TITLE(f.name)}.`); return askNext(); }
+  // new order or adding to the current one
   const items = findItems(t);
-  if (!items.length) return speak("Sorry, I didn't catch a dish. Please say the dish and the restaurant again.");
-  const rr = r || RESTAURANTS.find(x => items.every(i => x.menu.includes(i.name)));
-  if (!rr) return speak("I couldn't find one restaurant with all of that. Please name the restaurant.");
+  const named = findRestaurant(t);
+  if (!items.length) {
+    if (named) { S.rest = named; S.branch = findBranch(named, t); S.items = []; S.stage = 'build'; render(true); return speak(`Opening ${named.name}. What would you like?`); }
+    return speak(`I heard “${text.trim()}” but couldn't find a dish in it. Try a dish name, like “a cheese burger from Burger Heaven”.`);
+  }
+  const serves = x => items.every(i => x.menu.includes(i.name));
+  const rr = (named && serves(named) ? named : null) || (S.rest && serves(S.rest) ? S.rest : null) || RESTAURANTS.find(serves) || named;
+  if (!rr) return speak("I couldn't find one restaurant that has all of that. Try ordering from one restaurant at a time.");
   const bad = items.filter(i => !rr.menu.includes(i.name));
-  if (bad.length) return speak(`${rr.name} doesn't serve ${TITLE(bad[0].name)}. Please choose another dish.`);
-  if (S.rest && S.rest.id === rr.id) { for (const i of items) { const f = S.items.find(x => x.name === i.name); f ? (f.qty += i.qty) : S.items.push(i); } }
-  else { S.rest = rr; S.branch = findBranch(rr, t); S.items = items; }
+  if (bad.length) return speak(`${rr.name} doesn't serve ${TITLE(bad[0].name)}. You can get it from ${(RESTAURANTS.find(x => x.menu.includes(bad[0].name)) || {}).name || 'another restaurant'}.`);
+  if (S.rest && S.rest.id === rr.id && S.stage !== 'tracking') { for (const i of items) { const f = S.items.find(x => x.name === i.name); f ? (f.qty += i.qty) : S.items.push(i); } }
+  else { if (S.items.length && S.rest && S.rest.id !== rr.id) await speak(`Starting a new order from ${rr.name}.`); S.rest = rr; S.branch = findBranch(rr, t); S.items = items; }
+  S.last = items[items.length - 1].name;
   S.stage = 'build'; render(true); return askNext();
 }
 
@@ -138,7 +203,7 @@ async function place() {
   draw(0); await speak('Order placed. I will tell you each update.');
   for (let i = 0; i < 3; i++) { draw(i + 1); await speak(steps[i]); await sleep(700); }
 }
-function reset() { S = { rest: null, branch: null, items: [], pending: null, stage: 'idle' }; el.track.hidden = true; el.heard.textContent = ''; el.say.textContent = ''; el.say.className = 'say'; render(); }
+function reset() { S = { rest: null, branch: null, items: [], pending: null, stage: 'idle', last: null }; el.track.hidden = true; el.heard.textContent = ''; el.say.textContent = ''; el.say.className = 'say'; render(); }
 
 // ---------- noise ----------
 async function noisy(text) {
@@ -151,14 +216,45 @@ async function noisy(text) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 el.mic.addEventListener('click', () => {
   if (!SR) return speak("Voice input isn't available in this browser. Try Chrome, or use the demo presets below.", 'warn');
-  const rec = new SR(); rec.lang = el.lang.value; rec.interimResults = true;
+  if (el.mic.classList.contains('on')) return;
+  const rec = new SR(); rec.lang = el.lang.value; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  let finalDone = false;
   micState('on'); wave(true);
-  rec.onresult = e => { const r = e.results[e.results.length - 1]; el.heard.textContent = '“' + r[0].transcript + '”';
-    if (r.isFinal) { wave(false); micState(''); if (r[0].confidence && r[0].confidence < 0.45) return noisy(r[0].transcript); handle(r[0].transcript); } };
-  rec.onerror = () => { wave(false); micState(''); speak("I couldn't hear you. Please tap and try again.", 'warn'); };
-  rec.onend = () => { wave(false); if (el.mic.classList.contains('on')) micState(''); };
+  rec.onresult = e => {
+    const r = e.results[e.results.length - 1]; el.heard.textContent = '“' + r[0].transcript + '”';
+    if (!r.isFinal) return; finalDone = true; wave(false); micState('');
+    // pick the alternative that the app understands best
+    const alts = Array.from(r).map(a => ({ text: a.transcript, conf: a.confidence || 0 }));
+    const score = a => { const t = norm(a.text); return findItems(t).length * 2 + (findRestaurant(t) ? 1 : 0) + (isConfirm(t) ? 1 : 0) + (S.pending ? 1 : 0); };
+    const best = alts.slice().sort((x, y) => score(y) - score(x) || y.conf - x.conf)[0];
+    el.heard.textContent = '“' + best.text + '”';
+    if (best.conf && best.conf < 0.35 && !score(best)) return noisy(best.text);
+    handle(best.text);
+  };
+  rec.onerror = ev => { wave(false); micState('');
+    const msg = ev.error === 'not-allowed' ? 'Please allow the microphone for this site, then tap the mic again.' : ev.error === 'no-speech' ? "I didn't hear anything. Tap the mic and speak a little closer to the phone." : ev.error === 'network' ? 'Voice needs an internet connection. Please check it and try again.' : "I couldn't hear you. Please tap and try again.";
+    speak(msg, 'warn'); };
+  rec.onend = () => { wave(false); if (!finalDone) micState(''); };
   rec.start();
 });
+
+// ---------- home carousel: every restaurant with its dishes ----------
+function carousel() {
+  const box = document.getElementById('rails'); if (!box) return;
+  box.innerHTML = RESTAURANTS.map(r => { const b = r.branches[0];
+    return `<li class="rcard"><div class="rtop"><div class="ravatar" aria-hidden="true">${initials(r.name)}</div><div><h3>${r.name}</h3><p>${r.cuisine}</p></div></div>
+    <p class="rmeta">${b.km} km · ${b.eta} min${r.branches.length > 1 ? ` · ${r.branches.length} branches` : ''}</p>
+    <ul class="ritems">${r.menu.slice(0, 4).map(n => `<li>${vdot(n)}<span>${TITLE(n)}</span><b>₹${DISHES[n].price}</b></li>`).join('')}</ul>
+    <button class="rgo" type="button" data-rest="${r.id}">Order from here</button></li>`; }).join('');
+}
+document.addEventListener('click', async e => {
+  const go = e.target.closest('[data-rest]'), add = e.target.closest('[data-add]'), home = e.target.closest('[data-act="home"]');
+  if (go) { const r = RESTAURANTS.find(x => x.id === go.dataset.rest); reset(); S.rest = r; S.branch = r.branches.length === 1 ? r.branches[0] : null; S.stage = 'build'; render(true);
+    return speak(`${r.name}. Say what you'd like, like “two ${r.menu[0]}”, or tap a dish.`); }
+  if (add) { const n = add.dataset.add; S.items.push({ name: n, qty: 1, opt: null }); S.last = n; S.stage = 'build'; render(true); return askNext(); }
+  if (home) { reset(); }
+});
+carousel();
 
 // ---------- demo presets ----------
 const PRESETS = {
