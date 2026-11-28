@@ -52,6 +52,14 @@ It also understands Hindi and Telugu script, near-miss spellings (biriyani, nawa
 - **Finishing:** "that's it", "bas itna hi", "chalu".
 - **One restaurant per order:** if you add a dish from another restaurant, BoloBite asks before starting a new order.
 
+
+**Voice that works on real phones.** BoloBite uses your browser's built-in speech recognition:
+
+- **Where voice works:** Chrome on Android and desktop, Safari on iPhone and Mac, and Edge.
+- **First time:** allow the microphone when the browser asks.
+- **On iPhone:** Dictation must be on (Settings › General › Keyboard).
+- **Firefox and in-app browsers** (Instagram, LinkedIn) have no voice support. **Type your order** in the box under the mic instead. It understands exactly the same sentences, including "place order".
+
 ## What it does
 
 1. **Listen:** one large mic button, a live waveform and a live transcript.
