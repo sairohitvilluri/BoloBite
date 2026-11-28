@@ -25,13 +25,13 @@ const DISHES = {
   'masala dosa': { veg: true, price: 90, aliases: ['masala dosa', 'masala dosai', 'masala dose', 'dosa', 'dosai', 'dose', 'मसाला डोसा', 'डोसा', 'మసాలా దోస', 'దోస', 'దోశ'] },
   'filter coffee': { veg: true, price: 40, aliases: ['filter coffee', 'filter kaapi', 'filter kapi', 'coffee', 'kaapi', 'kapi', 'फ़िल्टर कॉफ़ी', 'फिल्टर कॉफी', 'कॉफ़ी', 'कॉफी', 'ఫిల్టర్ కాఫీ', 'కాఫీ'] },
   'parotta': { veg: true, price: 70, aliases: ['parotta', 'paratha', 'porotta', 'parota', 'पराठा', 'పరోటా'] },
-  'classic burger': { veg: true, price: 149, aliases: ['classic burger', 'veg burger', 'burger', 'burgers', 'बर्गर', 'బర్గర్'] },
+  'classic burger': { veg: true, price: 149, aliases: ['classic burger', 'veg burger', 'plain burger', 'normal burger'] },
   'cheese burger': { veg: true, price: 179, aliases: ['cheese burger', 'cheeseburger', 'चीज़ बर्गर', 'చీజ్ బర్గర్'] },
   'chicken burger': { price: 199, aliases: ['chicken burger', 'चिकन बर्गर', 'చికెన్ బర్గర్'] },
   'french fries': { veg: true, price: 99, aliases: ['french fries', 'fries', 'finger chips', 'फ्राइज़', 'ఫ్రైస్'] },
   'chocolate shake': { veg: true, price: 129, aliases: ['chocolate shake', 'chocolate milkshake', 'milkshake', 'shake'] },
   'margherita pizza': { veg: true, price: 249, aliases: ['margherita pizza', 'margarita pizza', 'margherita', 'margarita', 'cheese pizza'] },
-  'farmhouse pizza': { veg: true, price: 329, aliases: ['farmhouse pizza', 'farm house pizza', 'farmhouse', 'veg pizza', 'pizza'] },
+  'farmhouse pizza': { veg: true, price: 329, aliases: ['farmhouse pizza', 'farm house pizza', 'farmhouse', 'veg pizza'] },
   'garlic bread': { veg: true, price: 119, aliases: ['garlic bread', 'garlic breads'] },
   'white sauce pasta': { veg: true, price: 219, aliases: ['white sauce pasta', 'pasta', 'alfredo pasta'] },
   'veg fried rice': { veg: true, price: 160, aliases: ['veg fried rice', 'fried rice', 'vegetable fried rice', 'फ्राइड राइस', 'ఫ్రైడ్ రైస్'] },
@@ -43,21 +43,24 @@ const DISHES = {
   'vada pav': { veg: true, price: 40, aliases: ['vada pav', 'vada pao', 'wada pav', 'वड़ा पाव', 'వడా పావ్'] },
   'bun maska': { veg: true, price: 45, aliases: ['bun maska', 'bun maskaa', 'bun butter'] },
 };
-const NUM = { five: 5, six: 6, panch: 5, aidu: 5, another: 1, more: 1, 'एक': 1, 'दो': 2, 'तीन': 3, 'ఒక': 1, 'ఒకటి': 1, 'రెండు': 2, 'మూడు': 3, won: 1, to: 2, too: 2, tu: 2, one: 1, a: 1, an: 1, ek: 1, oka: 1, okka: 1, onnu: 1, ondu: 1, two: 2, do: 2, rendu: 2, irandu: 2, eradu: 2, three: 3, teen: 3, moodu: 3, moonu: 3, four: 4, char: 4, naalugu: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
+const NUM = { couple: 2, pair: 2, single: 1, double: 2,  five: 5, six: 6, panch: 5, aidu: 5, another: 1, more: 1, 'एक': 1, 'दो': 2, 'तीन': 3, 'ఒక': 1, 'ఒకటి': 1, 'రెండు': 2, 'మూడు': 3, won: 1, to: 2, too: 2, tu: 2, one: 1, a: 1, an: 1, ek: 1, oka: 1, okka: 1, onnu: 1, ondu: 1, two: 2, do: 2, rendu: 2, irandu: 2, eradu: 2, three: 3, teen: 3, moodu: 3, moonu: 3, four: 4, char: 4, naalugu: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
+// words that could mean more than one dish: ask which one instead of guessing
+const GENERIC = {
+  burger: { aliases: ['burger', 'burgers', 'बर्गर', 'బర్గర్'], dishes: ['classic burger', 'cheese burger', 'chicken burger'], q: 'Which burger would you like?' },
+  pizza: { aliases: ['pizza', 'pizzas', 'पिज़्ज़ा', 'पिज्जा', 'పిజ్జా'], dishes: ['margherita pizza', 'farmhouse pizza'], q: 'Which pizza would you like?' },
+};
+const ORD = { first: 0, '1st': 0, pehla: 0, pehli: 0, pehle: 0, modati: 0, modatidi: 0, second: 1, '2nd': 1, dusra: 1, dusri: 1, doosra: 1, doosri: 1, rendava: 1, rendavadi: 1, third: 2, '3rd': 2, teesra: 2, teesri: 2, last: -1 };
 const TITLE = s => s.replace(/\b\w/g, c => c.toUpperCase());
 
 // ---------- state ----------
 let S = { rest: null, branch: null, items: [], pending: null, stage: 'idle', last: null };
 
 // ---------- speech out ----------
+const FAST = /[?&]fast\b/.test(location.search);
+// replies are shown on screen only (no spoken feedback)
 function speak(text, cls) {
   el.say.textContent = text; el.say.className = 'say' + (cls ? ' ' + cls : '');
-  return new Promise(res => {
-    const est = Math.max(1400, text.length * 58);
-    if (!('speechSynthesis' in window) || !speechSynthesis.getVoices().length) return setTimeout(res, est);
-    const u = new SpeechSynthesisUtterance(text); u.lang = el.lang.value; u.rate = 1;
-    u.onend = res; u.onerror = () => setTimeout(res, est); speechSynthesis.cancel(); speechSynthesis.speak(u);
-  });
+  return new Promise(res => setTimeout(res, FAST ? 5 : 250));
 }
 
 // ---------- waveform ----------
@@ -94,12 +97,13 @@ function sim(a, b) {
   return 1 - p[n] / Math.max(m, n);
 }
 // find an alias in the words: exact first, then the closest window of the same length
-function locate(words, alias) {
+function locate(words, alias, exactOnly) {
   const aw = norm(alias).trim().split(' '), k = aw.length, target = aw.join(' ');
   let best = { score: 0, at: -1 };
   for (let i = 0; i + k <= words.length; i++) {
     const win = words.slice(i, i + k).join(' ');
-    const sc = win === target ? 1 : (target.length >= 4 ? sim(win, target) : 0);
+    let sc = win === target ? 1 : (target.length >= 4 && !exactOnly ? sim(win, target) : 0);
+    if (sc < 1 && k > 1 && aw.some((x, j) => sim(x, words[i + j]) < 0.5)) sc = 0;
     if (sc > best.score) best = { score: sc, at: i, k };
   }
   return best.score >= (target.length >= 7 ? 0.74 : 0.8) ? best : null;
@@ -112,21 +116,27 @@ function findRestaurant(t) {
 function findBranch(r, t) { const w = t.trim().split(' '); return r.branches.find(b => locate(w, b.area.toLowerCase())) || (r.branches.length === 1 ? r.branches[0] : null); }
 function findItems(t) {
   const words = t.trim().split(' '); const used = new Array(words.length).fill(false); const out = [];
+  // words that are part of a restaurant name ("burger heaven") are not dishes
+  for (const r of RESTAURANTS) for (const a of r.aliases) if (a.includes(' ')) { const h = locate(words, a); if (h && h.score >= 0.85) for (let i = h.at; i < h.at + h.k; i++) used[i] = true; }
+  const qtyAt = at => { for (let back = 1; back <= 3; back++) { const x = words[at - back]; if (x === undefined || used[at - back]) break; if (NUM[x]) return NUM[x]; if (back >= 2 && !/^(family|pack|regular|large|small|plate|plates|of|the|more|extra|hot|big)$/.test(words[at - back + 1])) break; } return 1; };
   const keys = Object.keys(DISHES).flatMap(k => DISHES[k].aliases.map(a => [k, a])).sort((x, y) => y[1].length - x[1].length);
-  for (const [k, a] of keys) {
+  for (const exact of [true, false]) for (const [k, a] of keys) {
     if (out.find(o => o.name === k)) continue;
-    const h = locate(words, a); if (!h) continue;
+    const h = locate(words, a, exact); if (!h) continue;
     if (used.slice(h.at, h.at + h.k).some(Boolean)) continue;
     for (let i = h.at; i < h.at + h.k; i++) used[i] = true;
-    let qty = 1; for (let back = 1; back <= 2; back++) { const q = NUM[words[h.at - back]]; if (q) { qty = q; break; } }
-    out.push({ name: k, qty, opt: null });
+    out.push({ name: k, qty: qtyAt(h.at), opt: null, at: h.at });
   }
-  return out;
+  for (const [g, G] of Object.entries(GENERIC)) for (const a of G.aliases) {
+    const h = locate(words, a); if (!h || used.slice(h.at, h.at + h.k).some(Boolean) || used[h.at - 1]) continue;
+    for (let i = h.at; i < h.at + h.k; i++) used[i] = true;
+    out.push({ name: G.dishes[0], qty: qtyAt(h.at), opt: null, pick: g, at: h.at }); break;
+  }
+  return out.sort((a, b) => a.at - b.at).map(({ at, ...o }) => o);
 }
-function isConfirm(t) { return / (place( the| my)? order|please order|order (kar|kardo|kar do|pettu|cheyyi|cheyyandi)|confirm|yes|yeah|ok|okay|done|haan|han|pettu|हाँ|हां|ऑर्डर कर दो|అవును|ఆర్డర్ చేయి) /u.test(' ' + t.trim() + ' '); }
 
 function total() {
-  const sub = S.items.reduce((s, i) => s + (DISHES[i.name].price + (i.opt ? DISHES[i.name].options.choices[i.opt] : 0)) * i.qty, 0);
+  const sub = S.items.filter(i => !i.pick).reduce((s, i) => s + (DISHES[i.name].price + (i.opt ? DISHES[i.name].options.choices[i.opt] : 0)) * i.qty, 0);
   const tax = Math.round(sub * 0.05), del = 30; return { sub, tax, del, all: sub + tax + del };
 }
 const price = i => (DISHES[i.name].price + (i.opt ? DISHES[i.name].options.choices[i.opt] : 0)) * i.qty;
@@ -145,71 +155,158 @@ function render(flash) {
   if (!S.items.length) {
     el.card.innerHTML = head + `<div class="mbody">${MENU}</div>`;
   } else {
-    el.card.innerHTML = head + `<div class="mbody"><h3 class="mtitle">Your order</h3><ul class="cart">${S.items.map(i => `<li><span class="dish"><span class="mthumb sm">${dishArt(i.name)}</span>${vdot(i.name)}<span>${i.qty} × ${TITLE(i.name)}${i.opt ? `<span class="opt">${TITLE(i.opt)}</span>` : ''}</span></span><b>₹${price(i)}</b></li>`).join('')}</ul>
+    el.card.innerHTML = head + `<div class="mbody"><h3 class="mtitle">Your order</h3><ul class="cart">${S.items.map(i => `<li><span class="dish"><span class="mthumb sm">${dishArt(i.name)}</span>${vdot(i.name)}<span>${i.qty} × ${i.pick ? TITLE(i.pick) + '<span class="opt">Choose which one</span>' : TITLE(i.name)}${i.opt ? `<span class="opt">${TITLE(i.opt)}</span>` : ''}</span></span><b>${i.pick ? '' : '₹' + price(i)}</b></li>`).join('')}</ul>
   <div class="tot"><span>Total</span><span>₹${t.all}</span></div><div class="subtot">Items ₹${t.sub} · GST ₹${t.tax} · Delivery ₹${t.del}</div><span class="pay">Cash on Delivery</span>
-  ${S.pending ? `<div class="ask">${S.pending.q}<div class="choices">${S.pending.choices.map(c => `<button type="button" data-choice="${c.split(' · ')[0]}">${c}</button>`).join('')}</div></div>` : ''}
-  ${S.stage === 'confirm' ? `<div class="confirm" role="group" aria-label="Confirm your order"><p>Ready to order? Check your items, then confirm.</p><button class="placeb" type="button" data-act="place">Place order · ₹${t.all}</button><button class="editb" type="button" data-act="edit">Edit order</button></div>` : ''}${S.stage === 'confirm' ? '' : '<div class="more">' + MENU + '</div>'}</div>`;
+  ${S.pending ? `<div class="ask">${S.pending.q}<div class="choices">${S.pending.choices.map(c => `<button type="button" data-choice="${c.split(' · ')[0].replace('Yes, switch', 'yes switch').replace('Keep my order', 'no keep')}">${c}</button>`).join('')}</div></div>` : ''}
+  ${S.stage === 'confirm' && !S.pending ? `<div class="confirm" role="group" aria-label="Confirm your order"><p>Ready to order? Check your items, then confirm.</p><button class="placeb" type="button" data-act="place">Place order · ₹${t.all}</button><button class="editb" type="button" data-act="edit">Edit order</button></div>` : ''}${S.stage === 'confirm' ? '' : '<div class="more">' + MENU + '</div>'}</div>`;
   }
   if (flash) { el.card.classList.remove('flash'); void el.card.offsetWidth; el.card.classList.add('flash'); }
 }
+const plural = (n, name) => `${n} ${TITLE(name)}${n > 1 && !/s$/.test(name) ? 's' : ''}`;
 function summary() {
-  const t = total(); const list = S.items.map(i => `${i.qty} ${TITLE(i.name)}${i.qty > 1 && !/s$/.test(i.name) ? 's' : ''}${i.opt ? ' (' + i.opt + ')' : ''}`).join(' and ');
-  return `${list} from ${S.rest.name}. ${t.all} rupees, ${S.branch.eta} minutes. Tap or say Place order.`;
+  const t = total(); const list = S.items.map(i => plural(i.qty, i.name) + (i.opt ? ' (' + i.opt + ')' : '')).join(', ');
+  return `${list} from ${S.rest.name} · ₹${t.all} · ${S.branch.eta} min. Check it and tap Place order to confirm.`;
 }
+function pickQ(item) { const G = GENERIC[item.pick]; return { kind: 'pick', item, q: (item.qty > 1 ? `${item.qty} ${item.pick}s. ` : '') + G.q, choices: G.dishes.map(d => TITLE(d.replace(' ' + item.pick, ''))) }; }
 async function askNext(pre = '') {
   const P = x => (pre ? pre + ' ' : '') + x;
-  const need = S.items.find(i => DISHES[i.name].options && !i.opt);
-  if (!S.branch) { S.pending = { kind: 'branch', q: `Did you mean ${S.rest.name} ${S.rest.branches[0].area} or ${S.rest.branches[1].area}?`, choices: S.rest.branches.map(b => `${b.area} · ${b.km} km`) }; render(); return speak(P(S.pending.q)); }
-  if (need) { S.pending = { kind: 'opt', item: need, q: `${TITLE(need.name)}: ${DISHES[need.name].options.q}`, choices: Object.keys(DISHES[need.name].options.choices).map(TITLE) }; render(); return speak(P(S.pending.q)); }
-  S.pending = null; S.stage = 'confirm'; render(true);
+  const pick = S.items.find(i => i.pick), need = S.items.find(i => !i.pick && DISHES[i.name].options && !i.opt);
+  if (!S.branch) S.pending = { kind: 'branch', q: `Which ${S.rest.name}: ${S.rest.branches.map(b => b.area).join(' or ')}?`, choices: S.rest.branches.map(b => `${b.area} · ${b.km} km`) };
+  else if (pick) S.pending = pickQ(pick);
+  else if (need) S.pending = { kind: 'opt', item: need, q: `${TITLE(need.name)}: ${DISHES[need.name].options.q}`, choices: Object.keys(DISHES[need.name].options.choices).map(TITLE) };
+  else S.pending = null;
+  if (S.pending) { S.stage = 'build'; render(true); listenAgain(); return speak(P(S.pending.q)); }
+  S.stage = 'confirm'; render(true);
   requestAnimationFrame(() => document.querySelector('.confirm')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
   return speak(P(summary()));
 }
-
-async function handle(text) {
-  const t = norm(text);
-  // answers to a pending question
-  if (S.pending?.kind === 'branch') { const b = S.rest.branches.find(x => t.includes(x.area.toLowerCase())); if (b) { S.branch = b; S.pending = null; render(true); return askNext(); } return speak(S.pending.q); }
-  if (S.pending?.kind === 'opt') { const o = Object.keys(DISHES[S.pending.item.name].options.choices).find(c => t.includes(c) || (c === 'family pack' && t.includes('family'))); if (o) { S.pending.item.opt = o; S.pending = null; render(true); return askNext(); } return speak(S.pending.q); }
-  // edits and commands
-  if (/\b(cancel|start over)\b/.test(t)) { reset(); return speak('Okay, I cleared your order. What would you like to eat?'); }
-  if (S.stage === 'confirm' && isConfirm(t)) return place();
-  if (/^ (change|edit|wait|ruko|aagu|badlo)( it| order| the order| my order)? $/.test(t) && S.items.length) { S.stage = 'build'; render(); return speak('Sure. Say what to add, remove or change.'); }
-  const rem = t.match(/(?:remove|delete|no) (?:the )?(.+)/);
-  if (rem && S.items.length) { const it = findItems(' ' + rem[1] + ' '); const k = it[0]?.name; if (k && S.items.find(i => i.name === k)) { S.items = S.items.filter(i => i.name !== k); render(true); if (!S.items.length) { S.stage = 'build'; return speak(`Removed ${TITLE(k)}. Your order is empty, so say what you'd like.`); } return askNext(`Removed ${TITLE(k)}.`); } }
-  // "make it two", "make it three cheese burgers", "change it to 2"
-  const mk = t.match(/(?:make it|make that|change it to|change to) (\w+)\s*(.*?)\s*(?:instead)?\s*$/);
-  if (mk && S.items.length && NUM[mk[1]]) {
-    const n = NUM[mk[1]]; const named = mk[2] ? findItems(' ' + mk[2] + ' ')[0] : null;
-    const word = (mk[2] || '').split(' ').map(w => w.replace(/(es|s)$/, '')).filter(w => w.length > 2);
-    const f = (named && S.items.find(i => i.name === named.name)) || (word.length && S.items.find(i => word.some(w => i.name.includes(w)))) || S.items.find(i => i.name === S.last) || S.items[S.items.length - 1];
-    f.qty = n; S.last = f.name; render(true); return askNext(`Changed to ${n} ${TITLE(f.name)}${n > 1 && !/s$/.test(f.name) ? 's' : ''}.`);
+// fill in any open question (branch, which dish, size) from what was said
+function answer(t) {
+  const w = t.trim().split(' '); const ord = w.map(x => ORD[x]).find(x => x !== undefined);
+  const nth = (arr) => ord === undefined ? null : arr[ord < 0 ? arr.length - 1 : ord] || null;
+  let filled = false; answer.resolved = [];
+  if (!S.branch && S.rest) {
+    const b = S.rest.branches.find(x => locate(w, x.area.toLowerCase())) || (/ (nearest|closest|near|paas|dagara|kareeb) /.test(t) ? S.rest.branches.slice().sort((a, b) => a.km - b.km)[0] : null) || (S.pending?.kind === 'branch' ? nth(S.rest.branches) : null);
+    if (b) { S.branch = b; filled = true; }
   }
-  if (/\b(one more|another one|add one more|ek aur|inko okati)\b/.test(t) && S.items.length && !findItems(t).length) { const f = S.items.find(i => i.name === S.last) || S.items[S.items.length - 1]; f.qty += 1; render(true); return askNext(`Added one more ${TITLE(f.name)}.`); }
-  // new order or adding to the current one
+  for (const it of S.items.filter(i => i.pick)) {
+    const G = GENERIC[it.pick];
+    const hit = G.dishes.find(d => d.replace(' ' + it.pick, '').split(' ').every(x => w.some(y => sim(x, y) >= 0.75))) || (S.pending?.kind === 'pick' && S.pending.item === it ? nth(G.dishes) : null);
+    if (hit) { const same = S.items.find(x => x !== it && x.name === hit); if (same) { same.qty += it.qty; S.items = S.items.filter(x => x !== it); } else { it.name = hit; delete it.pick; } S.last = hit; answer.resolved.push(hit); filled = true; break; }
+  }
+  for (const it of S.items.filter(i => !i.pick && DISHES[i.name].options && !i.opt)) {
+    const ch = Object.keys(DISHES[it.name].options.choices);
+    const o = ch.find(c => t.includes(' ' + c + ' ')) || (/ (family|large|big|bada|badi|pedda) /.test(t) ? 'family pack' : / (regular|normal|small|single|chhota|chinna) /.test(t) ? 'regular' : null) || (S.pending?.kind === 'opt' && S.pending.item === it ? nth(ch) : null);
+    if (o) { it.opt = o; filled = true; }
+  }
+  return filled;
+}
+const DONE = / (thats it|that is it|thats all|its fine|thats fine|that is all|nothing else|no thanks|no thank you|bas|itna hi|bas itna|chalu|chaalu|ade|anthe|go ahead|sure|yes|yeah|yep|yup|ok|okay|alright|fine|correct|right|perfect|place it|place (the |my )?order|please order|confirm( it| order)?|done|haan|han|ha ji|order (kar|kardo|kar do|pettu|cheyyi|cheyyandi)|pettu|हाँ|हां|ऑर्डर कर दो|అవును|ఆర్డర్ చేయి) /;
+const ASKS = / (suggest|recommend|recommendation|hungry|popular|best|what do you have|whats good|options|kya hai|kya milega|emi undi|menu) /;
+async function handle(text) {
+  const t = norm(text).replace(/'/g, ''); const w = t.trim().split(' ');
+  if (!t.trim()) return speak("I didn't catch that. Tap the mic and try again.");
+  if (S.stage === 'tracking' && !findItems(t).length) return speak('Your order is on its way. Updates are shown on screen.');
+  // greetings
+  if (/^ (hi|hello|hey|namaste|namaskar|namaskaram|hai|hii|hola)( there| bolobite| bhai| bhaiya| anna)? $/.test(t)) return speak("Hi! Tell me what you'd like to eat, like “two cheese burgers”.");
+  // clear everything
+  if (/ (cancel|clear|start over|reset)( the| my)?( order| everything| all| it)? $/.test(t) || /^ (cancel|start over) $/.test(t)) { reset(); return speak("Okay, I cleared your order. What would you like to eat?"); }
+  // answering an open question (also works if they answer before being asked)
+  if (S.pending?.kind === 'switch') {
+    const p = S.pending;
+    if (/ (yes|yeah|ok|okay|sure|switch|haan|han|new order|start new|avunu) /.test(t)) { S.rest = p.to; S.branch = findBranch(p.to, p.t); S.items = p.items; S.pending = null; S.last = p.items[p.items.length - 1].name; answer(p.t); return askNext(`Started a new order from ${p.to.name}.`); }
+    if (/ (no|nope|keep|nahi|ledu|vaddu|cancel|stay) /.test(t)) { S.pending = null; return askNext(`Okay, keeping your ${S.rest.name} order.`); }
+  }
+  const hadQ = !!S.pending && S.pending.kind !== 'switch';
+  if (S.rest && answer(t) && !findItems(t).filter(i => !i.pick && !answer.resolved.includes(i.name)).length) return askNext();
+  // finished ordering: the order is only placed from the on-screen button
+  if (DONE.test(t) && !findItems(t).length) {
+    if (S.stage === 'confirm') { flashConfirm(); return speak('Great. Please check your order and tap Place order to confirm.'); }
+    if (hadQ) return speak('Sorry, ' + S.pending.q.charAt(0).toLowerCase() + S.pending.q.slice(1));
+    if (S.items.length) return askNext();
+    return speak("Your order is empty. Tell me a dish, like “a masala dosa”.");
+  }
+  if (/^ (no|nope|nahi|ledu|vaddu|wait|change|edit|ruko|aagu|badlo)( it| order| the order| my order| thanks)? $/.test(t) && S.items.length) { S.stage = 'build'; render(); return speak('Sure. Say what to add, remove or change.'); }
+  // swap: "replace the fries with a shake", "change burger to cheese burger", "shake instead of fries"
+  let sw = t.match(/ (?:replace|swap|change|switch) (?:the |my )?(.+?) (?:with|for|to|into) (.+) $/);
+  if (!sw && t.includes(' instead of ')) {
+    const [bef, aft] = t.split(' instead of '); const aw = aft.trim().split(' ');
+    // what's being replaced: a cart item named (even partly, "the classic") after "instead of"
+    const gone = S.items.find(i => findItems(' ' + aft + ' ').some(o => o.name === i.name)) || S.items.find(i => i.name.split(' ').some(x => !/^(burger|pizza)$/.test(x) && aw.some(y => sim(x, y) >= 0.8)));
+    const inn = findItems(' ' + bef + ' ' + aft + ' ').filter(o => !gone || o.name !== gone.name);
+    if (gone && inn.length) sw = [null, ' ' + gone.name + ' ', ' ' + inn.map(o => (o.qty > 1 ? o.qty + ' ' : '') + (o.pick || o.name)).join(' and ') + ' '];
+  }
+  if (sw && S.items.length) {
+    const out = findItems(' ' + sw[1] + ' '), inn = findItems(' ' + sw[2] + ' ').filter(i => !out.some(o => o.name === i.name && !o.pick));
+    const gone = S.items.find(i => out.some(o => o.name === i.name || (o.pick && GENERIC[o.pick].dishes.includes(i.name))));
+    if (gone && inn.length && !NUM[sw[2].trim()]) {
+      const r = S.rest; if (!inn.every(i => r.menu.includes(i.name))) return speak(`${r.name} doesn't have ${TITLE(inn[0].name)}. Try something from the menu on screen.`);
+      S.items = S.items.filter(i => i !== gone); for (const i of inn) { i.qty = i.qty === 1 ? gone.qty : i.qty; const f = S.items.find(x => x.name === i.name && !i.pick); f ? (f.qty += i.qty) : S.items.push(i); }
+      S.last = inn[inn.length - 1].name; return askNext(`Swapped ${TITLE(gone.name)} for ${TITLE(inn[0].pick ? inn[0].pick : inn[0].name)}.`);
+    }
+  }
+  // remove / reduce: "remove one samosa", "I don't want the pasta", "no fries", "fries hatao"
+  const rm = t.match(/ (?:remove|delete|drop|skip|cancel|take off|take out|minus|less|dont want|do not want|dont need|no more|without|no) (.+) $/) || t.match(/ (.+) (?:hatao|hata do|hatado|nikalo|nikal do|vaddu|teeseyi|teesey|remove|cancel|nahi chahiye) $/);
+  if (rm && S.items.length) {
+    const its = findItems(' ' + rm[1] + ' ');
+    const hits = S.items.filter(i => its.some(o => o.name === i.name || (o.pick && GENERIC[o.pick].dishes.includes(i.name))));
+    if (hits.length) {
+      const dec = / (one|ek|oka|a single|1) /.test(' ' + rm[1] + ' ') || / (one less|ek kam) /.test(t);
+      const msg = [];
+      for (const h of hits) { const n = dec ? 1 : (its.find(o => o.name === h.name)?.qty > 1 ? its.find(o => o.name === h.name).qty : h.qty); if (n >= h.qty) { S.items = S.items.filter(x => x !== h); msg.push(`Removed ${TITLE(h.name)}.`); } else { h.qty -= n; msg.push(`Now ${plural(h.qty, h.name)}.`); } }
+      if (!S.items.length) { S.stage = 'build'; render(true); return speak(msg.join(' ') + " Your order is empty. What would you like?"); }
+      return askNext(msg.join(' '));
+    }
+    if (/ (remove|delete|dont want|without|hatao|vaddu) /.test(t)) return speak(`That isn't in your order. You have ${S.items.map(i => plural(i.qty, i.name)).join(', ')}.`);
+  }
+  // quantity: "make it two", "make the chai three", "change it to 2", "fries two"
+  const mk = t.match(/ (?:make|change|set|update|increase|reduce) (.+) $/);
+  if (mk && S.items.length) {
+    const toks = mk[1].split(' ').filter(x => !/^(it|that|them|the|my|to|into|instead|please|actually|order|just)$/.test(x) || /^(to)$/.test(x));
+    const strong = toks.filter(x => NUM[x] && !/^(a|an|to|too|tu|won|another|more)$/.test(x)), weak = toks.filter(x => /^(to|too|tu)$/.test(x));
+    const numTok = strong[strong.length - 1] || (weak.length && !findItems(' ' + mk[1] + ' ').length || weak.length && strong.length === 0 && / (make|change) (it|that|them) (to|too|tu) /.test(t) ? weak[weak.length - 1] : null);
+    if (numTok) {
+      const n = NUM[numTok], rest = ' ' + toks.filter(x => x !== numTok && !/^(to|too|tu)$/.test(x)).join(' ') + ' ';
+      const named = findItems(rest)[0];
+      const stem = rest.trim().split(' ').map(x => x.replace(/(es|s)$/, '')).filter(x => x.length > 2);
+      const f = (named && S.items.find(i => i.name === named.name || (named.pick && GENERIC[named.pick].dishes.includes(i.name)))) || (stem.length && S.items.find(i => stem.some(x => i.name.includes(x)))) || S.items.find(i => i.name === S.last) || S.items[S.items.length - 1];
+      f.qty = n; S.last = f.name; return askNext(`Now ${plural(n, f.pick || f.name)}.`);
+    }
+  }
+  if (/ (one more|another one|add one more|ek aur|inko okati|inkoti) /.test(t) && S.items.length && !findItems(t).length) { const f = S.items.find(i => i.name === S.last) || S.items[S.items.length - 1]; f.qty += 1; return askNext(`Now ${plural(f.qty, f.name)}.`); }
+  // new order, or adding to the current one
   const items = findItems(t);
   const named = findRestaurant(t);
   if (!items.length) {
-    if (named) { S.rest = named; S.branch = findBranch(named, t); S.items = []; S.stage = 'build'; render(true); return speak(`Opening ${named.name}. What would you like?`); }
-    return speak(`I heard “${text.trim()}” but couldn't find a dish in it. Try a dish name, like “a cheese burger from Burger Heaven”.`);
+    if (named) { S.rest = named; S.branch = findBranch(named, t); S.items = []; S.pending = null; S.stage = 'build'; render(true); return speak(`Here's the ${named.name} menu. Say a dish or tap Add.`); }
+    if (ASKS.test(t)) return speak(S.rest ? `The ${S.rest.name} menu is on screen. Popular here: ${S.rest.menu.slice(0, 2).map(TITLE).join(' and ')}.` : 'Popular near you: Chicken Biryani from Nawab’s, Masala Dosa from Udupi and Cheese Burger from Burger Heaven. Say one, or tap a restaurant.');
+    if (hadQ) return speak("Sorry, I didn't get that. " + S.pending.q);
+    return speak("Sorry, that isn't on a menu nearby. Try a dish like masala dosa, cheese burger or chicken biryani, or tap a restaurant.");
   }
   const serves = x => items.every(i => x.menu.includes(i.name));
-  const rr = (named && serves(named) ? named : null) || (S.rest && serves(S.rest) ? S.rest : null) || RESTAURANTS.find(serves) || named;
-  if (!rr) return speak("I couldn't find one restaurant that has all of that. Try ordering from one restaurant at a time.");
+  const rr = (named && serves(named) ? named : null) || (S.rest && S.stage !== 'tracking' && serves(S.rest) ? S.rest : null) || RESTAURANTS.find(serves) || named;
+  if (!rr) return speak("Those dishes are from different restaurants. Please order from one restaurant at a time.");
   const bad = items.filter(i => !rr.menu.includes(i.name));
-  if (bad.length) return speak(`${rr.name} doesn't serve ${TITLE(bad[0].name)}. You can get it from ${(RESTAURANTS.find(x => x.menu.includes(bad[0].name)) || {}).name || 'another restaurant'}.`);
-  if (S.rest && S.rest.id === rr.id && S.stage !== 'tracking') { for (const i of items) { const f = S.items.find(x => x.name === i.name); f ? (f.qty += i.qty) : S.items.push(i); } }
-  else { if (S.items.length && S.rest && S.rest.id !== rr.id) el.say.textContent = `Starting a new order from ${rr.name}.`; S.rest = rr; S.branch = findBranch(rr, t); S.items = items; }
+  if (bad.length) return speak(`${rr.name} doesn't serve ${TITLE(bad[0].pick || bad[0].name)}. You can get it from ${(RESTAURANTS.find(x => x.menu.includes(bad[0].name)) || {}).name || 'another restaurant'}.`);
+  let pre = '';
+  if (S.rest && S.rest.id === rr.id && S.stage !== 'tracking') { for (const i of items) { const f = !i.pick && S.items.find(x => x.name === i.name && !x.pick); f ? (f.qty += i.qty) : S.items.push(i); } }
+  else if (S.items.length && S.rest && S.rest.id !== rr.id && S.stage !== 'tracking') {
+    S.pending = { kind: 'switch', to: rr, items, t, q: `${TITLE(items[0].pick || items[0].name)} is from ${rr.name}, and your order is from ${S.rest.name}. Start a new order from ${rr.name}?`, choices: [`Yes, switch`, `Keep my order`] };
+    render(true); return speak(S.pending.q);
+  } else { S.rest = rr; S.branch = findBranch(rr, t); S.items = items; }
+  answer(t); // "two biryani from Nawab's Kondapur, family pack" in one go
   S.last = items[items.length - 1].name;
-  S.stage = 'build'; render(true); return askNext();
+  return askNext(pre);
 }
+function flashConfirm() { const c = document.querySelector('.confirm'); if (!c) return; c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); }
 
 async function place() {
-  S.stage = 'tracking'; el.card.hidden = true; el.track.hidden = false;
-  const steps = [`Your order is accepted by ${S.rest.name}`, 'Rider has picked up your food', 'Arriving at your door in 5 minutes'];
-  const draw = n => { el.track.innerHTML = `<span class="ok">✓ Order placed</span><h2>${S.rest.name}</h2><p>₹${total().all} · Cash on Delivery · ${S.branch.eta} min</p><ol class="steps">${['Accepted', 'Picked up', 'Arriving'].map((s, i) => `<li class="${i < n ? 'done' : i === n ? 'now' : ''}"><i>${i < n ? '✓' : i + 1}</i>${s}</li>`).join('')}</ol>`; };
-  const id = S.rest.id; draw(0); await speak('Order placed. I will tell you each update.');
-  for (let i = 0; i < 3; i++) { await sleep(1800); if (S.stage !== 'tracking' || S.rest?.id !== id) return; draw(i + 1); speak(steps[i]); }
+  if (S.stage !== 'confirm') return;
+  S.stage = 'tracking'; S.pending = null; el.card.hidden = true; el.track.hidden = false; window.scrollTo(0, 0);
+  const draw = n => { el.track.innerHTML = `<span class="ok">✓ Order placed</span><h2>${S.rest.name}</h2><p>₹${total().all} · Cash on Delivery · ${S.branch.eta} min</p><ol class="steps">${['Accepted', 'Picked up', 'Arriving'].map((s, i) => `<li class="${i < n ? 'done' : i === n ? 'now' : ''}"><i>${i < n ? '✓' : i + 1}</i>${s}</li>`).join('')}</ol><button class="rgo again" type="button" data-act="home">Order something else</button>`; };
+  const steps = [`Accepted by ${S.rest.name}.`, 'Your rider has picked up the food.', 'Arriving in about 5 minutes.'];
+  const id = S.rest.id; draw(0); speak('Order placed. Updates will appear here.');
+  for (let i = 0; i < 3; i++) { await sleep(FAST ? 20 : 2200); if (S.stage !== 'tracking' || S.rest?.id !== id) return; draw(i + 1); speak(steps[i]); }
 }
 function reset() { S = { rest: null, branch: null, items: [], pending: null, stage: 'idle', last: null }; el.track.hidden = true; el.heard.textContent = ''; el.say.textContent = ''; el.say.className = 'say'; render(); }
 
@@ -221,19 +318,20 @@ async function noisy(text) {
 }
 
 // ---------- real microphone (where the browser supports it) ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null;
-const understood = txt => { const t = norm(txt); return findItems(t).length * 2 + (findRestaurant(t) ? 1 : 0) + (isConfirm(t) && S.stage === 'confirm' ? 2 : 0) + (S.pending ? 1 : 0); };
-el.mic.addEventListener('click', () => {
-  if (!SR) return speak("Voice input isn't available in this browser. Try Chrome, or use the demo presets below.", 'warn');
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  if (rec) { rec.stop(); return; }
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, viaVoice = false;
+const understood = txt => { const t = norm(txt); return findItems(t).length * 2 + (findRestaurant(t) ? 1 : 0) + (DONE.test(t) ? 1 : 0) + (S.pending ? 1 : 0); };
+// after BoloBite asks a question, listen again by itself if the person was talking (no extra tap)
+function listenAgain() { if (viaVoice && SR && !rec) setTimeout(() => { if (S.pending && !rec) startListening(true); }, 350); }
+function startListening(auto) {
+  if (!SR) return speak("Voice input isn't available in this browser. Try Chrome, or tap a restaurant to order.", 'warn');
   rec = new SR(); rec.lang = el.lang.value; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
   let done = false, quiet = null, lastInterim = '';
-  micState('on'); wave(true); el.say.textContent = ''; el.say.className = 'say';
+  micState('on'); wave(true);
+  const stop = () => { clearTimeout(quiet); wave(false); micState(''); };
   const finish = (text, conf) => {
-    if (done) return; done = true; clearTimeout(quiet); wave(false); micState('');
-    el.heard.textContent = '“' + text + '”'; el.hint.textContent = 'Got it';
+    if (done) return; done = true; stop(); viaVoice = true;
+    el.heard.textContent = '“' + text + '”';
     try { rec && rec.abort(); } catch (_) {}
     if (conf && conf < 0.35 && !understood(text)) return noisy(text);
     handle(text);
@@ -246,17 +344,19 @@ el.mic.addEventListener('click', () => {
       const best = alts.slice().sort((x, y) => understood(y.text) - understood(x.text) || y.conf - x.conf)[0];
       return finish(best.text, best.conf);
     }
-    // speed-up: if what we heard so far already makes sense, stop after a short pause instead of waiting for the browser
+    // short answers ("cheese", "Madhapur", "that's it") finish quickly; full orders wait for the person to stop talking
     lastInterim = said; clearTimeout(quiet);
-    if (understood(said)) quiet = setTimeout(() => finish(lastInterim, 0), 900);
+    const t = norm(said); const short = t.trim().split(' ').length <= 3 && (S.pending || DONE.test(t));
+    quiet = setTimeout(() => finish(lastInterim, 0), short ? 700 : 1600);
   };
-  rec.onerror = ev => { if (done) return; done = true; clearTimeout(quiet); wave(false); micState('');
-    if (ev.error === 'aborted') return;
-    const msg = ev.error === 'not-allowed' ? 'Please allow the microphone for this site, then tap the mic again.' : ev.error === 'no-speech' ? "I didn't hear anything. Tap the mic and speak a little closer to the phone." : ev.error === 'network' ? 'Voice needs an internet connection. Please check it and try again.' : "I couldn't hear you. Please tap and try again.";
+  rec.onerror = ev => { if (done) return; done = true; stop();
+    if (ev.error === 'aborted' || (auto && ev.error === 'no-speech')) return;
+    const msg = ev.error === 'not-allowed' ? 'Please allow the microphone for this site, then tap the mic again.' : ev.error === 'no-speech' ? "I didn't hear anything. Tap the mic and speak a little closer." : ev.error === 'network' ? 'Voice needs an internet connection. Please check it and try again.' : "I couldn't hear you. Please tap and try again.";
     speak(msg, 'warn'); };
-  rec.onend = () => { rec = null; if (!done) { if (lastInterim) return finish(lastInterim, 0); wave(false); micState(''); } };
-  rec.start();
-});
+  rec.onend = () => { rec = null; if (!done) { if (lastInterim) return finish(lastInterim, 0); done = true; stop(); } };
+  try { rec.start(); } catch (_) { rec = null; stop(); }
+}
+el.mic.addEventListener('click', () => { if (rec) { rec.stop(); return; } el.say.textContent = ''; el.say.className = 'say'; startListening(false); });
 
 // ---------- home carousel: every restaurant with its dishes ----------
 function carousel() {
@@ -268,13 +368,14 @@ function carousel() {
     <button class="rgo" type="button" data-rest="${r.id}" aria-label="Order from ${r.name}">Order from here</button></div></li>`; }).join('');
 }
 document.addEventListener('click', async e => {
+  if (e.target.closest('button') && !e.target.closest('#mic')) viaVoice = false;
   const go = e.target.closest('[data-rest]'), add = e.target.closest('[data-add]'), home = e.target.closest('[data-act="home"]');
   if (go) { const r = RESTAURANTS.find(x => x.id === go.dataset.rest); reset(); S.rest = r; S.branch = r.branches.length === 1 ? r.branches[0] : null; S.stage = 'build'; render(true);
     return speak(`${r.name}. Say what you'd like, like “two ${r.menu[0]}”, or tap a dish.`); }
   const choice = e.target.closest('[data-choice]'), act = e.target.closest('[data-act]');
   if (add) { const n = add.dataset.add; const f = S.items.find(i => i.name === n); f ? f.qty++ : S.items.push({ name: n, qty: 1, opt: null }); S.last = n; S.stage = 'build'; render(true); return askNext(); }
   if (choice) return handle(choice.dataset.choice);
-  if (act?.dataset.act === 'place' && S.stage === 'confirm') { if ('speechSynthesis' in window) speechSynthesis.cancel(); return place(); }
+  if (act?.dataset.act === 'place' && S.stage === 'confirm') { return place(); }
   if (act?.dataset.act === 'edit') { S.stage = 'build'; render(); return speak('Sure. Say what to add, remove or change, or tap Add.'); }
   if (home) { reset(); }
 });
@@ -287,7 +388,7 @@ const PRESETS = {
   noisy: async () => { el.lang.value = 'en-IN'; await noisy('… two … biry… from … [traffic horns]'); },
   branch: async () => { reset(); el.lang.value = 'en-IN'; await handle(await hear("Get me two chicken biryani from Nawab's")); await sleep(500); await handle(await hear('Madhapur')); await sleep(400); await handle(await hear('Family pack')); },
   edit: async () => { if (!S.items.length || S.stage === 'tracking') { await PRESETS.hinglish(); await sleep(400); } await handle(await hear('Make it two filter coffee instead')); },
-  place: async () => { if (S.stage !== 'confirm') return speak('There is no order to confirm yet. Say your order first.'); await handle(await hear('Haan, order kar do')); },
+  place: async () => { if (S.stage !== 'confirm') return speak('There is no order to confirm yet. Say your order first.'); flashConfirm(); await sleep(900); await place(); },
   reset: async () => { reset(); },
 };
 let busy = false;

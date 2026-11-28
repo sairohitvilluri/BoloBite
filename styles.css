@@ -200,3 +200,6 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 .wave{display:none}.wave.on{display:block}
 .voice{grid-template-areas:"say mic" "heard mic" "wave hint"}
 @media (orientation:landscape) and (max-height:540px){.hint{display:none}.say{font-size:14px}}
+.confirm.pulse{animation:cpulse 1s 2}
+@keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(181,43,20,.45)}100%{box-shadow:0 0 0 16px rgba(181,43,20,0)}}
+.track .again{width:100%;margin-top:14px}
