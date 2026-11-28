@@ -55,6 +55,7 @@ It also understands Hindi and Telugu script, near-miss spellings (biriyani, nawa
 
 **Voice-first ordering.** You order by voice. Taps are only for browsing restaurants, adding from the menu, changing a choice and placing the order. BoloBite uses your browser's built-in speech recognition:
 
+- **Languages:** English, Hinglish and Tenglish, plus Hindi, Telugu, Tamil, Kannada, Bengali, Marathi and Gujarati in their own scripts. Pick the language at the top. Speech in Indian scripts is converted to English letters and matched to the menu by sound.
 - **Where voice works:** Chrome on Android and desktop, Safari on iPhone and Mac, and Edge.
 - **First time:** allow the microphone when the browser asks.
 - **On iPhone:** Dictation must be on (Settings › General › Keyboard).

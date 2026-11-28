@@ -43,7 +43,7 @@ const DISHES = {
   'vada pav': { veg: true, price: 40, aliases: ['vada pav', 'vada pao', 'wada pav', 'वड़ा पाव', 'వడా పావ్'] },
   'bun maska': { veg: true, price: 45, aliases: ['bun maska', 'bun maskaa', 'bun butter'] },
 };
-const NUM = { couple: 2, pair: 2, single: 1, double: 2,  five: 5, six: 6, panch: 5, aidu: 5, another: 1, more: 1, 'एक': 1, 'दो': 2, 'तीन': 3, 'ఒక': 1, 'ఒకటి': 1, 'రెండు': 2, 'మూడు': 3, won: 1, to: 2, too: 2, tu: 2, one: 1, a: 1, an: 1, ek: 1, oka: 1, okka: 1, onnu: 1, ondu: 1, two: 2, do: 2, rendu: 2, irandu: 2, eradu: 2, three: 3, teen: 3, moodu: 3, moonu: 3, four: 4, char: 4, naalugu: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
+const NUM = { irantu: 2, irendu: 2, moonu: 3, mundru: 3, tin: 3, mudu: 3, munu: 3, okati: 1, okka: 1, oru: 1, onnu: 1, randu: 2, don: 2, dui: 2, duto: 2, duti: 2, ekta: 1, ekti: 1, tinte: 3, tinta: 3, ondu: 1, eradu: 2, muru: 3, tran: 3, couple: 2, pair: 2, single: 1, double: 2,  five: 5, six: 6, panch: 5, aidu: 5, another: 1, more: 1, 'एक': 1, 'दो': 2, 'तीन': 3, 'ఒక': 1, 'ఒకటి': 1, 'రెండు': 2, 'మూడు': 3, won: 1, to: 2, too: 2, tu: 2, one: 1, a: 1, an: 1, ek: 1, oka: 1, okka: 1, onnu: 1, ondu: 1, two: 2, do: 2, rendu: 2, irandu: 2, eradu: 2, three: 3, teen: 3, moodu: 3, moonu: 3, four: 4, char: 4, naalugu: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
 // words that could mean more than one dish: ask which one instead of guessing
 const GENERIC = {
   burger: { aliases: ['burger', 'burgers', 'बर्गर', 'బర్గర్'], dishes: ['classic burger', 'cheese burger', 'chicken burger'], q: 'Which burger would you like?' },
@@ -90,8 +90,46 @@ async function hear(text) {
 }
 
 // ---------- understanding ----------
-function norm(t) { return ' ' + t.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}' ]/gu, ' ').replace(/'s\b/g, 's').replace(/\s+/g, ' ').trim() + ' '; }
-// similarity 0..1 using edit distance, so near-misses like "biriyani", "nawabs", "dhosa" still match
+// ---- Indian scripts -> Latin letters, so every language matches the same menu ----
+// Devanagari, Bengali, Gujarati, Tamil, Telugu and Kannada share one layout (offsets from each block start)
+const IC = { 0x15: 'k', 0x16: 'kh', 0x17: 'g', 0x18: 'gh', 0x19: 'n', 0x1A: 'ch', 0x1B: 'chh', 0x1C: 'j', 0x1D: 'jh', 0x1E: 'n', 0x1F: 't', 0x20: 'th', 0x21: 'd', 0x22: 'dh', 0x23: 'n', 0x24: 't', 0x25: 'th', 0x26: 'd', 0x27: 'dh', 0x28: 'n', 0x29: 'n', 0x2A: 'p', 0x2B: 'ph', 0x2C: 'b', 0x2D: 'bh', 0x2E: 'm', 0x2F: 'y', 0x30: 'r', 0x31: 'r', 0x32: 'l', 0x33: 'l', 0x34: 'zh', 0x35: 'v', 0x36: 'sh', 0x37: 'sh', 0x38: 's', 0x39: 'h', 0x58: 'q', 0x59: 'kh', 0x5A: 'g', 0x5B: 'z', 0x5C: 'd', 0x5D: 'dh', 0x5E: 'f', 0x5F: 'y' };
+const IV = { 0x05: 'a', 0x06: 'a', 0x07: 'i', 0x08: 'i', 0x09: 'u', 0x0A: 'u', 0x0B: 'ri', 0x0D: 'e', 0x0E: 'e', 0x0F: 'e', 0x10: 'ai', 0x11: 'o', 0x12: 'o', 0x13: 'o', 0x14: 'au' };
+const IS = { 0x3E: 'a', 0x3F: 'i', 0x40: 'i', 0x41: 'u', 0x42: 'u', 0x43: 'ri', 0x45: 'e', 0x46: 'e', 0x47: 'e', 0x48: 'ai', 0x49: 'o', 0x4A: 'o', 0x4B: 'o', 0x4C: 'au', 0x57: 'au' };
+const INDIC = /[ऀ-೿]/;
+function translit(text) {
+  if (!INDIC.test(text)) return text;
+  const ch = [...text.normalize('NFC')]; let out = '';
+  for (let i = 0; i < ch.length; i++) {
+    const c = ch[i].codePointAt(0);
+    if (c < 0x0900 || c > 0x0CFF) { out += ch[i]; continue; }
+    const base = c - (c % 0x80), o = c - base, schwaLang = base === 0x0900 || base === 0x0980 || base === 0x0A80;
+    if (o === 0x64 || o === 0x65) { out += ' '; continue; }
+    if (o >= 0x66 && o <= 0x6F) { out += String(o - 0x66); continue; }
+    if (o === 0x01 || o === 0x02) { out += 'n'; continue; }
+    if (o === 0x03) { out += 'h'; continue; }
+    if (IV[o]) { out += IV[o]; continue; }
+    if (IC[o]) {
+      let cons = IC[o], j = i + 1;
+      if (base === 0x0B80 && o === 0x1A && /[aeiou]$/.test(out)) cons = 's'; // Tamil ச is 's' between vowels (masala, dosai)
+      if (ch[j] && ch[j].codePointAt(0) - base === 0x3C) { cons = { j: 'z', ph: 'f', k: 'q', d: 'r', dh: 'rh' }[cons] || cons; j++; }
+      const nx = ch[j] ? ch[j].codePointAt(0) - base : -1;
+      if (IS[nx]) { out += cons + IS[nx]; i = j; }
+      else if (nx === 0x4D) { out += cons; i = j; }
+      else { const endOfWord = !ch[j] || !INDIC.test(ch[j]); out += cons + (endOfWord && schwaLang ? '' : 'a'); i = j - 1; }
+      continue;
+    }
+    if (IS[o]) { out += IS[o]; continue; }
+  }
+  return out;
+}
+// sound-alike key: "burger" and "bargar"/"parkar" (Hindi/Tamil spellings) both become "prkr"
+function skey(w) {
+  let k = w.toLowerCase().replace(/ph/g, 'f').replace(/h/g, '').replace(/ck/g, 'k').replace(/x/g, 'ks')
+    .replace(/[cqg]/g, 'k').replace(/b/g, 'p').replace(/d/g, 't').replace(/[jz]/g, 's').replace(/[fvw]/g, 'p').replace(/y/g, '').replace(/[aeiou]/g, '').replace(/(.)\1+/g, '$1');
+  return k.length >= 2 ? k : '#' + w;
+}
+let KEYMODE = false; // on when the person spoke in an Indian script
+function norm(t) { return ' ' + translit(t).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}' ]/gu, ' ').replace(/'s\b/g, 's').replace(/\s+/g, ' ').trim() + ' '; }// similarity 0..1 using edit distance, so near-misses like "biriyani", "nawabs", "dhosa" still match
 function sim(a, b) {
   if (a === b) return 1; const m = a.length, n = b.length; if (!m || !n) return 0;
   let p = Array.from({ length: n + 1 }, (_, j) => j);
@@ -106,6 +144,7 @@ function locate(words, alias, exactOnly) {
     const win = words.slice(i, i + k).join(' ');
     let sc = win === target ? 1 : (target.length >= 4 && !exactOnly ? sim(win, target) : 0);
     if (sc < 1 && k > 1 && aw.some((x, j) => sim(x, words[i + j]) < 0.5)) sc = 0;
+    if (KEYMODE && !exactOnly && sc < 0.8 && aw.every((x, j) => skey(x) === skey(words[i + j]))) sc = 0.9;
     if (sc > best.score) best = { score: sc, at: i, k };
   }
   return best.score >= (target.length >= 7 ? 0.74 : 0.8) ? best : null;
@@ -120,7 +159,7 @@ function findItems(t) {
   const words = t.trim().split(' '); const used = new Array(words.length).fill(false); const out = [];
   // words that are part of a restaurant name ("burger heaven") are not dishes
   for (const r of RESTAURANTS) for (const a of r.aliases) if (a.includes(' ')) { const h = locate(words, a); if (h && h.score >= 0.85) for (let i = h.at; i < h.at + h.k; i++) used[i] = true; }
-  const qtyAt = at => { for (let back = 1; back <= 3; back++) { const x = words[at - back]; if (x === undefined || used[at - back]) break; if (NUM[x]) return NUM[x]; if (back >= 2 && !/^(family|pack|regular|large|small|plate|plates|of|the|more|extra|hot|big)$/.test(words[at - back + 1])) break; } return 1; };
+  const qtyAt = at => { for (let back = 1; back <= 3; back++) { const x = words[at - back]; if (x === undefined || used[at - back]) break; if (NUM[x]) return NUM[x]; if (KEYMODE && x === 'be') return 2; if (back >= 2 && !/^(family|pack|regular|large|small|plate|plates|of|the|more|extra|hot|big)$/.test(words[at - back + 1])) break; } return 1; };
   const keys = Object.keys(DISHES).flatMap(k => DISHES[k].aliases.map(a => [k, a])).sort((x, y) => y[1].length - x[1].length);
   for (const exact of [true, false]) for (const [k, a] of keys) {
     if (out.find(o => o.name === k)) continue;
@@ -216,10 +255,15 @@ function answer(t, fresh) {
   return filled;
 }
 const PLACE = / (place( the| my| this| an)? order|place it|order (it|now|kar|kardo|kar do|karo|pettu|cheyyi|cheyyandi|chey|please)|please order|confirm( the| my)? (order|it)|confirm|book (it|order|the order)|check ?out|send it|ऑर्डर कर दो|ऑर्डर करो|ఆర్డర్ చేయి|ఆర్డర్ పెట్టు) /;
-const isPlace = t => PLACE.test(t) || (t.trim().split(' ').length <= 5 && t.trim().split(' ').some(x => sim(x, 'place') >= 0.6 || x === 'plays' || x === 'plus') && t.trim().split(' ').some(x => sim(x, 'order') >= 0.6 || x === 'odor' || x === 'older'));
-const DONE = / (thats it|that is it|thats all|its fine|thats fine|that is all|nothing else|no thanks|no thank you|bas|itna hi|bas itna|chalu|chaalu|ade|anthe|go ahead|sure|yes|yeah|yep|yup|ok|okay|alright|fine|correct|right|perfect|place it|place (the |my )?order|please order|confirm( it| order)?|done|haan|han|ha ji|order (kar|kardo|kar do|pettu|cheyyi|cheyyandi)|pettu|हाँ|हां|ऑर्डर कर दो|అవును|ఆర్డర్ చేయి) /;
+const ORDER_W = /^(order|orders|odor|older|oder|ordr|ऑर्डर|आर्डर|ऑडर|ओर्डर|ఆర్డర్|ఆర్డరు|ఆర్డర్ను)$/;
+const ACT_W = /^(pannunka|pannunga|pannu|seyyunka|kodi|kodu|thaa|ples|pales|pleks|plesa|pannu|pannunga|pannung|sei|seyyi|seyyunga|chey|cheyi|cheyandi|cheyyandi|madi|madu|maadi|kara|karun|karen|kore|koro|kariye|kijiye|karjo|karvo|place|plays|please|lace|plays|complete|finish|submit|finalize|final|confirm|proceed|book|send|do|kar|karo|kardo|karde|karna|pettu|petti|cheyyi|chey|cheyyandi|chesey|प्लेस|प्लेज|कर|करो|करदो|करें|दो|दे|कन्फर्म|कंफर्म|ప్లేస్|చేయి|చెయ్యి|చేయండి|పెట్టు|పెట్టండి|కన్ఫర్మ్)$/;
+const NOT_PLACE = / (cancel|change|edit|remove|clear|new|another|track|where|status|delete|nahi|mat|vaddu|dont|wrong|stop|रद्द|कैंसिल|మార్చు|క్యాన్సిల్) /;
+const isPlace = t => { if (NOT_PLACE.test(t)) return false; if (PLACE.test(t)) return true; const w = t.trim().split(' '); return w.length <= 6 && w.some(x => ORDER_W.test(x) || sim(x, 'order') >= 0.75 || (KEYMODE && skey(x) === 'rtr')) && w.some(x => ACT_W.test(x) || sim(x, 'place') >= 0.6); };
+const DONE = / (avunu|sari|haudu|hyan|ha|ho gaya|itna hi|bas itna hi|that is it|thats all|its fine|thats fine|that is all|nothing else|no thanks|no thank you|bas|itna hi|bas itna|chalu|chaalu|ade|anthe|go ahead|sure|yes|yeah|yep|yup|ok|okay|alright|fine|correct|right|perfect|place it|place (the |my )?order|please order|confirm( it| order)?|done|haan|han|ha ji|order (kar|kardo|kar do|pettu|cheyyi|cheyyandi)|pettu|हाँ|हां|ऑर्डर कर दो|అవును|ఆర్డర్ చేయి) /;
 const ASKS = / (suggest|recommend|recommendation|hungry|popular|best|what do you have|whats good|options|kya hai|kya milega|emi undi|menu) /;
 async function handle(text) {
+  KEYMODE = INDIC.test(text);
+  if (/[\u0980-\u09FF]/.test(text)) text = text.replace(/\s*চাই\s*$/, ''); // Bengali 'chai' = 'want'
   const t = norm(text).replace(/'/g, ''); const w = t.trim().split(' ');
   const fresh = S.items.find(i => i.fresh); S.items.forEach(i => delete i.fresh);
   const wantPlace = isPlace(t);
@@ -375,8 +419,8 @@ async function noisy(text) {
 
 // ---------- real microphone (where the browser supports it) ----------
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, viaVoice = false;
-const understood = txt => { const t = norm(txt); return findItems(t).length * 2 + (findRestaurant(t) ? 1 : 0) + (isPlace(t) ? 2 : 0) + (DONE.test(t) ? 1 : 0); };
+let rec = null, viaVoice = false, lastEnd = Promise.resolve(), lastEnded = true;
+const understood = txt => { KEYMODE = INDIC.test(txt); const t = norm(txt); return findItems(t).length * 2 + (findRestaurant(t) ? 1 : 0) + (isPlace(t) ? 2 : 0) + (DONE.test(t) ? 1 : 0); };
 function listenAgain() {}
 // Android Chrome repeats earlier words in later results ("two burgers two burgers from ..."); keep one clean sentence
 function joinResults(results) {
@@ -385,25 +429,25 @@ function joinResults(results) {
     if (!acc || b.startsWith(a)) acc = x; else if (!a.includes(b)) acc = acc + ' ' + x; }
   return acc.trim();
 }
-function startListening() {
+function startListening(retry) {
   if (!SR) { speak("Voice isn't supported in this browser. Please open BoloBite in Chrome or Safari.", 'warn'); return; }
-  const r = new SR(); rec = r;
+  const r = new SR(); rec = r; const t0 = Date.now(); let gotAny = false, endedRes; lastEnded = false; lastEnd = new Promise(res => endedRes = () => { lastEnded = true; res(); });
   r.lang = el.lang.value; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
   let done = false, quiet = null, lastInterim = '';
   micState('on'); wave(true); el.heard.textContent = ''; el.hint.textContent = 'Listening… tap to stop';
   // never leave the mic stuck "on" (some browsers never fire onend)
-  const watchdog = setTimeout(() => { if (!done) { lastInterim ? finish(lastInterim, 0) : end(); try { r.abort(); } catch (_) {} } }, 15000);
+  const watchdog = setTimeout(() => { if (!done) { lastInterim ? finish(lastInterim, 0, true) : end(); try { r.abort(); } catch (_) {} } endedRes(); }, 15000);
   const end = () => { done = true; clearTimeout(quiet); clearTimeout(watchdog); if (rec === r) rec = null; wave(false); micState(''); };
-  const finish = (text, conf) => {
+  const finish = (text, conf, early) => {
     if (done) return; end(); viaVoice = true;
-    try { r.abort(); } catch (_) {}
+    if (early) { try { r.abort(); } catch (_) {} }
     text = (text || '').trim(); if (!text) return speak("I didn't hear anything. Tap the mic and speak a little closer.", 'warn');
     el.heard.textContent = '“' + text + '”';
     if (conf && conf < 0.3 && !understood(text)) return noisy(text);
     handle(text);
   };
   r.onresult = e => {
-    const last = e.results[e.results.length - 1]; const said = joinResults(e.results);
+    gotAny = true; const last = e.results[e.results.length - 1]; const said = joinResults(e.results);
     el.heard.textContent = '“' + said + '”';
     if (last.isFinal) {
       // pick the version the app understands best (e.g. "biryani" over "be Ryan")
@@ -413,19 +457,30 @@ function startListening() {
     }
     lastInterim = said; clearTimeout(quiet);
     const t = norm(said); const short = t.trim().split(' ').length <= 3 && (isPlace(t) || DONE.test(t));
-    quiet = setTimeout(() => finish(lastInterim, 0), short ? 900 : 2000);
+    quiet = setTimeout(() => finish(lastInterim, 0, true), short ? 900 : 2000);
   };
   r.onerror = ev => {
-    if (done) return; if (lastInterim && ev.error !== 'not-allowed') return finish(lastInterim, 0); end();
+    if (done) return; if (lastInterim && ev.error !== 'not-allowed') return finish(lastInterim, 0); 
+    // some phones end a new session instantly right after the last one; try once more quietly
+    if (!retry && !gotAny && Date.now() - t0 < 700 && /aborted|no-speech|network/.test(ev.error)) { done = true; clearTimeout(watchdog); if (rec === r) rec = null; return setTimeout(() => startListening(true), 250); }
+    end();
     const msg = { 'not-allowed': 'Microphone is blocked. Allow it for this site (tap the lock icon by the address), then tap the mic again.', 'service-not-allowed': 'Voice is turned off on this device. On iPhone, turn on Dictation in Settings › General › Keyboard.', 'no-speech': "I didn't hear anything. Tap the mic and speak a little closer.", 'audio-capture': 'No microphone found. Please check it is connected.', network: 'Voice needs an internet connection. Please check it and try again.', 'language-not-supported': 'This language isn’t supported here. Switch to English and try again.' }[ev.error] || "I couldn't hear you. Please tap the mic and try again.";
     if (ev.error !== 'aborted') speak(msg, 'warn');
   };
-  r.onend = () => { if (!done) { lastInterim ? finish(lastInterim, 0) : (end(), speak("I didn't hear anything. Tap the mic and speak a little closer.", 'warn')); } };
+  r.onend = () => { endedRes();
+    if (done) return;
+    if (lastInterim) return finish(lastInterim, 0);
+    if (!retry && !gotAny && Date.now() - t0 < 700) { done = true; clearTimeout(watchdog); if (rec === r) rec = null; return setTimeout(() => startListening(true), 250); }
+    end(); speak("I didn't hear anything. Tap the mic and speak a little closer.", 'warn'); };
   try { r.start(); } catch (err) { end(); speak("The mic couldn't start. Please tap it again.", 'warn'); }
 }
 el.mic.addEventListener('click', () => {
+  if (!SR) return startListening();
   if (rec) { const r = rec; try { r.stop(); } catch (_) {} setTimeout(() => { if (rec === r) { try { r.abort(); } catch (_) {} rec = null; wave(false); micState(''); } }, 1500); return; }
-  el.say.textContent = ''; el.say.className = 'say'; startListening();
+  el.say.textContent = ''; el.say.className = 'say';
+  micState('on'); el.hint.textContent = 'Listening… tap to stop';
+  // wait (briefly) for the previous session to fully close, or the phone may refuse to start a new one
+  if (lastEnded) startListening(); else Promise.race([lastEnd, sleep(700)]).then(() => startListening());
 });
 
 
