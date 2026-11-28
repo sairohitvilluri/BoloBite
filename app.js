@@ -399,7 +399,7 @@ async function place() {
   if (S.stage !== 'confirm' || !S.items.length) return;
   vlog('ORDER PLACED'); S.stage = 'tracking'; S.pending = null; el.card.hidden = true; el.track.hidden = false; window.scrollTo(0, 0);
   const n = S.items.reduce((a, i) => a + i.qty, 0), t = total();
-  const labels = ['Order confirmed', `${S.rest.name} is preparing it`, 'Rider picked up your food', 'Arriving now'];
+  const labels = ['Order confirmed', `Your food is being prepared`, 'Rider picked up your food', 'Arriving now'];
   el.track.innerHTML = `<div class="thanks"><div class="scene">${SCOOTER}</div>
     <p class="ok">✓ Order placed</p><h2>Thank you, Sai!</h2><p class="otw">Your order is on the way.</p>
     <p class="osum">${n} item${n > 1 ? 's' : ''} from ${S.rest.name} · ₹${t.all} · Cash on Delivery</p>
