@@ -43,15 +43,14 @@ It also understands Hindi and Telugu script, near-miss spellings (biriyani, nawa
 
 **Look and feel:** each restaurant has its own food-themed card with illustrated dishes. The layout adapts to phones (swipe carousel), phones held sideways, tablets and desktops (card grid). All text meets WCAG AA contrast.
 
-**Confirming an order:** BoloBite shows its replies as text on screen and doesn't speak. When your order is ready, it shows the items, total and time with a **Place order** button. Orders are only placed when you tap that button. If you say "yes" or "that's it", the app points you to it.
+**Confirming an order:** BoloBite shows its replies as text on screen and doesn't speak. When you name a dish, it adds it straight away and fills in sensible choices: the nearest branch, regular size, and the most popular burger or pizza if you didn't say which. Each choice appears as a chip you can tap or say to change. Say **"place order"** (or "order kar do", "order pettu"), or tap **Place order**, and a thank-you screen appears with an animated delivery scooter and live progress.
 
 **Talk like a person.** These all work:
 
-- **Questions instead of guesses:** "I want a burger" (asks which one), "biryani from Nawab's" (asks which branch, then regular or family pack). You can answer by voice ("the first one", "cheese") or by tapping.
+- **Smart defaults you can change:** "I want a burger" adds a Classic Burger with Cheese and Chicken chips. Saying "cheese" switches it. "Biryani from Nawab's" picks the nearest branch and regular size, and "family pack" or "Kondapur" changes them.
 - **Edits:** "make the burgers three", "remove one samosa", "I don't want the pasta", "fries hatao", "a shake instead of the fries", "change the burger to a chicken burger".
 - **Finishing:** "that's it", "bas itna hi", "chalu".
 - **One restaurant per order:** if you add a dish from another restaurant, BoloBite asks before starting a new order.
-- **Hands-free answers:** after a question, the mic opens again by itself if you were talking.
 
 ## What it does
 

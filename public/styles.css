@@ -203,3 +203,41 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 .confirm.pulse{animation:cpulse 1s 2}
 @keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(181,43,20,.45)}100%{box-shadow:0 0 0 16px rgba(181,43,20,0)}}
 .track .again{width:100%;margin-top:14px}
+
+/* ---------- option chips in the cart ---------- */
+.alts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.alts button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--ta,var(--brand));background:var(--card);color:var(--ta,var(--brand));cursor:pointer}
+.alts button[aria-pressed="true"]{background:var(--ta,var(--brand));color:#fff}
+.alts button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.brow{align-items:center;margin:10px 0 4px}.brow>span{font-size:14px;font-weight:700;color:var(--muted);margin-right:4px}
+.card ul.cart li{align-items:flex-start}
+.card ul.cart .dish{align-items:flex-start}
+.card ul.cart .dish>span:last-child{display:flex;flex-direction:column}
+
+/* ---------- thank-you screen with scooter ---------- */
+.track{padding:0;overflow:hidden}
+.thanks{text-align:center;padding:0 18px 20px}
+.thanks .scene{margin:0 -18px 14px;line-height:0}
+.ride{width:100%;height:auto;display:block}
+.thanks .ok{margin-top:4px}
+.thanks h2{font-size:28px;margin-top:8px;color:var(--ink)}
+.otw{font-size:18px!important;font-weight:700;color:var(--brand)!important;margin-top:2px}
+.osum{margin-top:6px}
+.eta2{display:inline-flex;flex-direction:column;align-items:center;margin-top:14px;background:var(--okBg);border-radius:16px;padding:10px 22px}
+.eta2 b{font-size:24px;color:var(--ok)}.eta2 span{font-size:14px;color:var(--ink)}
+.prog{height:8px;border-radius:99px;background:var(--line);margin:18px 0 4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .8s ease}
+.thanks .steps{text-align:left;max-width:340px;margin:12px auto 4px}
+.bike{animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translate(84px,46px)}to{transform:translate(84px,43px)}}
+.wheel{animation:spin .45s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dash{animation:road .6s linear infinite}
+@keyframes road{to{transform:translateX(-44px)}}
+.far{animation:city 9s linear infinite}
+@keyframes city{to{transform:translateX(-320px)}}
+.wind{animation:wind .5s ease-in-out infinite alternate}
+@keyframes wind{from{opacity:.25}to{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.bike,.wheel,.dash,.far,.wind{animation:none}}
+.wheel{transform-box:fill-box;transform-origin:center}
+.ride{height:clamp(160px,42vw,230px)}
