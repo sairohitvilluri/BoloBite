@@ -242,3 +242,4 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 .wheel{transform-box:fill-box;transform-origin:center}
 .ride{height:clamp(160px,42vw,230px)}
 
+.vlog{white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);max-height:320px;overflow:auto}
