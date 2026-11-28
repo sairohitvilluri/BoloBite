@@ -82,8 +82,8 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- restaurant themes (white text on --t1 and --t2, --ta on white: all >= 4.5:1) ---------- */
-.th-nawab{--t1:#5B1A4A;--t2:#2E0B25;--ta:#5B1A4A;--tl:#F7E9F2;--pat:repeating-linear-gradient(45deg,rgba(233,185,73,.16) 0 2px,transparent 2px 16px),repeating-linear-gradient(-45deg,rgba(233,185,73,.16) 0 2px,transparent 2px 16px)}
-.th-udupi{--t1:#2F6B1F;--t2:#173D0E;--ta:#2F6B1F;--tl:#EAF4E2;--pat:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 10px,transparent 10px 24px)}
+.th-biryani{--t1:#5B1A4A;--t2:#2E0B25;--ta:#5B1A4A;--tl:#F7E9F2;--pat:repeating-linear-gradient(45deg,rgba(233,185,73,.16) 0 2px,transparent 2px 16px),repeating-linear-gradient(-45deg,rgba(233,185,73,.16) 0 2px,transparent 2px 16px)}
+.th-tiffins{--t1:#2F6B1F;--t2:#173D0E;--ta:#2F6B1F;--tl:#EAF4E2;--pat:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 10px,transparent 10px 24px)}
 .th-burger{--t1:#4A2A14;--t2:#1C110A;--ta:#8A4B00;--tl:#FFF1DC;--pat:radial-gradient(rgba(255,209,102,.22) 2px,transparent 2.6px) 0 0/16px 16px}
 .th-pizza{--t1:#9E1B1B;--t2:#5E0E0E;--ta:#9E1B1B;--tl:#FDECEA;--pat:conic-gradient(rgba(255,255,255,.09) 25%,transparent 0 50%,rgba(255,255,255,.09) 0 75%,transparent 0) 0 0/26px 26px}
 .th-wok{--t1:#262626;--t2:#0A0A0A;--ta:#B3121A;--tl:#F6EEE4;--pat:radial-gradient(circle at 50% 100%,transparent 8px,rgba(214,40,40,.45) 9px,transparent 10.5px) 0 0/24px 12px}
