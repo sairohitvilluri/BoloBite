@@ -215,13 +215,14 @@ function answer(t, fresh) {
   }
   return filled;
 }
-const PLACE = / (place( the| my| this)? order|place it|order (it|now|kar|kardo|kar do|karo|pettu|cheyyi|cheyyandi|chey)|confirm( the| my)? (order|it)|check ?out|send it|ऑर्डर कर दो|ఆర్డర్ చేయి|ఆర్డర్ పెట్టు) /;
+const PLACE = / (place( the| my| this| an)? order|place it|order (it|now|kar|kardo|kar do|karo|pettu|cheyyi|cheyyandi|chey|please)|please order|confirm( the| my)? (order|it)|confirm|book (it|order|the order)|check ?out|send it|ऑर्डर कर दो|ऑर्डर करो|ఆర్డర్ చేయి|ఆర్డర్ పెట్టు) /;
+const isPlace = t => PLACE.test(t) || (t.trim().split(' ').length <= 5 && t.trim().split(' ').some(x => sim(x, 'place') >= 0.6 || x === 'plays' || x === 'plus') && t.trim().split(' ').some(x => sim(x, 'order') >= 0.6 || x === 'odor' || x === 'older'));
 const DONE = / (thats it|that is it|thats all|its fine|thats fine|that is all|nothing else|no thanks|no thank you|bas|itna hi|bas itna|chalu|chaalu|ade|anthe|go ahead|sure|yes|yeah|yep|yup|ok|okay|alright|fine|correct|right|perfect|place it|place (the |my )?order|please order|confirm( it| order)?|done|haan|han|ha ji|order (kar|kardo|kar do|pettu|cheyyi|cheyyandi)|pettu|हाँ|हां|ऑर्डर कर दो|అవును|ఆర్డర్ చేయి) /;
 const ASKS = / (suggest|recommend|recommendation|hungry|popular|best|what do you have|whats good|options|kya hai|kya milega|emi undi|menu) /;
 async function handle(text) {
   const t = norm(text).replace(/'/g, ''); const w = t.trim().split(' ');
   const fresh = S.items.find(i => i.fresh); S.items.forEach(i => delete i.fresh);
-  const wantPlace = PLACE.test(t);
+  const wantPlace = isPlace(t);
   if (!t.trim()) return speak("I didn't catch that. Tap the mic and try again.");
   if (S.stage === 'tracking' && !findItems(t).length) return speak('Your order is on its way. Updates are shown on screen.');
   // greetings
@@ -375,43 +376,61 @@ async function noisy(text) {
 // ---------- real microphone (where the browser supports it) ----------
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, viaVoice = false;
-const understood = txt => { const t = norm(txt); return findItems(t).length * 2 + (findRestaurant(t) ? 1 : 0) + (DONE.test(t) ? 1 : 0) + (S.pending ? 1 : 0); };
-// after BoloBite asks a question, listen again by itself if the person was talking (no extra tap)
-function listenAgain() { if (viaVoice && SR && !rec) setTimeout(() => { if (S.pending && !rec) startListening(true); }, 350); }
-function startListening(auto) {
-  if (!SR) return speak("Voice input isn't available in this browser. Try Chrome, or tap a restaurant to order.", 'warn');
-  rec = new SR(); rec.lang = el.lang.value; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+const understood = txt => { const t = norm(txt); return findItems(t).length * 2 + (findRestaurant(t) ? 1 : 0) + (isPlace(t) ? 2 : 0) + (DONE.test(t) ? 1 : 0); };
+function listenAgain() {}
+// Android Chrome repeats earlier words in later results ("two burgers two burgers from ..."); keep one clean sentence
+function joinResults(results) {
+  let acc = '';
+  for (const r of Array.from(results)) { const x = r[0].transcript.trim(); const a = acc.toLowerCase(), b = x.toLowerCase();
+    if (!acc || b.startsWith(a)) acc = x; else if (!a.includes(b)) acc = acc + ' ' + x; }
+  return acc.trim();
+}
+function startListening() {
+  if (!SR) { speak("Voice isn't supported in this browser. Type your order below, or open this page in Chrome or Safari.", 'warn'); el.typed?.focus(); return; }
+  const r = new SR(); rec = r;
+  r.lang = el.lang.value; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
   let done = false, quiet = null, lastInterim = '';
-  micState('on'); wave(true);
-  const stop = () => { clearTimeout(quiet); wave(false); micState(''); };
+  micState('on'); wave(true); el.heard.textContent = ''; el.hint.textContent = 'Listening… tap to stop';
+  // never leave the mic stuck "on" (some browsers never fire onend)
+  const watchdog = setTimeout(() => { if (!done) { lastInterim ? finish(lastInterim, 0) : end(); try { r.abort(); } catch (_) {} } }, 15000);
+  const end = () => { done = true; clearTimeout(quiet); clearTimeout(watchdog); if (rec === r) rec = null; wave(false); micState(''); };
   const finish = (text, conf) => {
-    if (done) return; done = true; stop(); viaVoice = true;
+    if (done) return; end(); viaVoice = true;
+    try { r.abort(); } catch (_) {}
+    text = (text || '').trim(); if (!text) return speak("I didn't hear anything. Tap the mic and speak a little closer.", 'warn');
     el.heard.textContent = '“' + text + '”';
-    try { rec && rec.abort(); } catch (_) {}
-    if (conf && conf < 0.35 && !understood(text)) return noisy(text);
+    if (conf && conf < 0.3 && !understood(text)) return noisy(text);
     handle(text);
   };
-  rec.onresult = e => {
-    const r = e.results[e.results.length - 1]; const said = Array.from(e.results).map(x => x[0].transcript).join(' ').trim();
+  r.onresult = e => {
+    const last = e.results[e.results.length - 1]; const said = joinResults(e.results);
     el.heard.textContent = '“' + said + '”';
-    if (r.isFinal) {
-      const alts = Array.from(r).map(a => ({ text: a.transcript, conf: a.confidence || 0 }));
+    if (last.isFinal) {
+      // pick the version the app understands best (e.g. "biryani" over "be Ryan")
+      const alts = Array.from(last).map(a => ({ text: e.results.length > 1 ? said.replace(last[0].transcript.trim(), a.transcript.trim()) : a.transcript, conf: a.confidence || 0 }));
       const best = alts.slice().sort((x, y) => understood(y.text) - understood(x.text) || y.conf - x.conf)[0];
       return finish(best.text, best.conf);
     }
-    // short answers ("cheese", "Madhapur", "that's it") finish quickly; full orders wait for the person to stop talking
     lastInterim = said; clearTimeout(quiet);
-    const t = norm(said); const short = t.trim().split(' ').length <= 3 && (S.pending || DONE.test(t));
-    quiet = setTimeout(() => finish(lastInterim, 0), short ? 700 : 1600);
+    const t = norm(said); const short = t.trim().split(' ').length <= 3 && (isPlace(t) || DONE.test(t));
+    quiet = setTimeout(() => finish(lastInterim, 0), short ? 900 : 2000);
   };
-  rec.onerror = ev => { if (done) return; done = true; stop();
-    if (ev.error === 'aborted' || (auto && ev.error === 'no-speech')) return;
-    const msg = ev.error === 'not-allowed' ? 'Please allow the microphone for this site, then tap the mic again.' : ev.error === 'no-speech' ? "I didn't hear anything. Tap the mic and speak a little closer." : ev.error === 'network' ? 'Voice needs an internet connection. Please check it and try again.' : "I couldn't hear you. Please tap and try again.";
-    speak(msg, 'warn'); };
-  rec.onend = () => { rec = null; if (!done) { if (lastInterim) return finish(lastInterim, 0); done = true; stop(); } };
-  try { rec.start(); } catch (_) { rec = null; stop(); }
+  r.onerror = ev => {
+    if (done) return; if (lastInterim && ev.error !== 'not-allowed') return finish(lastInterim, 0); end();
+    const msg = { 'not-allowed': 'Microphone is blocked. Allow it for this site (tap the lock icon by the address), then tap the mic again.', 'service-not-allowed': 'Voice is turned off on this device. On iPhone, turn on Dictation in Settings › General › Keyboard, or type your order below.', 'no-speech': "I didn't hear anything. Tap the mic and speak a little closer.", 'audio-capture': 'No microphone found. Check it is connected, or type your order below.', network: 'Voice needs an internet connection. Check it and try again, or type your order below.', 'language-not-supported': 'This language isn’t supported here. Switch to English and try again.' }[ev.error] || "I couldn't hear you. Please tap the mic and try again.";
+    if (ev.error !== 'aborted') speak(msg, 'warn');
+  };
+  r.onend = () => { if (!done) { lastInterim ? finish(lastInterim, 0) : (end(), speak("I didn't hear anything. Tap the mic and speak a little closer.", 'warn')); } };
+  try { r.start(); } catch (err) { end(); speak("The mic couldn't start. Tap it again, or type your order below.", 'warn'); }
 }
-el.mic.addEventListener('click', () => { if (rec) { rec.stop(); return; } el.say.textContent = ''; el.say.className = 'say'; startListening(false); });
+el.mic.addEventListener('click', () => {
+  if (rec) { const r = rec; try { r.stop(); } catch (_) {} setTimeout(() => { if (rec === r) { try { r.abort(); } catch (_) {} rec = null; wave(false); micState(''); } }, 1500); return; }
+  el.say.textContent = ''; el.say.className = 'say'; startListening();
+});
+// typing works everywhere, even where the browser has no voice support
+el.typeform = document.getElementById('typeform'); el.typed = document.getElementById('typed');
+el.typeform?.addEventListener('submit', e => { e.preventDefault(); const v = el.typed.value.trim(); if (!v) return; el.typed.value = ''; viaVoice = false; el.heard.textContent = '“' + v + '”'; handle(v); });
+if (!SR) { el.hint.textContent = 'Type below'; }
 
 // ---------- home carousel: every restaurant with its dishes ----------
 function carousel() {
