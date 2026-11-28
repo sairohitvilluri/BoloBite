@@ -5,17 +5,17 @@ const el = { mic: $('#mic'), say: $('#say'), heard: $('#heard'), hint: $('#hint'
 
 // ---------- demo data (fictional restaurants and prices) ----------
 const RESTAURANTS = [
-  { id: 'nawab', name: "Nawab's Biryani House", cuisine: 'Biryani · North Indian', aliases: ['nawab', 'nawabs', "nawab's", 'navab', 'navabs', 'nawaab', 'नवाब', 'నవాబ్'], branches: [{ area: 'Madhapur', km: 1.2, eta: 35 }, { area: 'Kondapur', km: 3.4, eta: 45 }],
+  { id: 'biryani', name: 'Biryani', cuisine: 'Hyderabadi · North Indian', aliases: ['biryani place', 'biryani house', 'biryani restaurant', 'biryani wala', 'biryani wale', 'बिरयानी वाले', 'బిర్యానీ హౌస్'], branches: [{ area: 'Madhapur', km: 1.2, eta: 35 }, { area: 'Kondapur', km: 3.4, eta: 45 }],
     menu: ['chicken biryani', 'butter naan', 'paneer tikka roll'] },
-  { id: 'udupi', name: 'Udupi Tiffin Corner', cuisine: 'South Indian · Tiffins', aliases: ['udupi', 'udipi', 'south indian', 'tiffin', 'tiffins', 'उडुपी', 'साउथ इंडियन', 'ఉడుపి', 'సౌత్ ఇండియన్', 'టిఫిన్'], branches: [{ area: 'Madhapur', km: 0.8, eta: 25 }],
+  { id: 'tiffins', name: 'Tiffins', cuisine: 'South Indian · Breakfast', aliases: ['tiffins', 'tiffin', 'tiffin center', 'tiffin centre', 'south indian', 'टिफिन', 'साउथ इंडियन', 'టిఫిన్స్', 'టిఫిన్', 'సౌత్ ఇండియన్'], branches: [{ area: 'Madhapur', km: 0.8, eta: 25 }],
     menu: ['masala dosa', 'filter coffee', 'parotta'] },
-  { id: 'burger', name: 'Burger Heaven', cuisine: 'Burgers · Fries · Shakes', aliases: ['burger heaven', 'burger haven', 'burgerheaven', 'बर्गर हेवन', 'బర్గర్ హెవెన్'], branches: [{ area: 'Hitech City', km: 1.6, eta: 30 }],
+  { id: 'burger', name: 'Burgers', cuisine: 'Fries · Shakes', aliases: ['burgers place', 'burger place', 'burger shop', 'burger joint', 'burgers restaurant'], branches: [{ area: 'Hitech City', km: 1.6, eta: 30 }],
     menu: ['classic burger', 'cheese burger', 'chicken burger', 'french fries', 'chocolate shake'] },
-  { id: 'pizza', name: 'Slice of Naples', cuisine: 'Pizza · Pasta', aliases: ['slice of naples', 'naples', 'slice', 'pizza place'], branches: [{ area: 'Jubilee Hills', km: 2.9, eta: 40 }],
+  { id: 'pizza', name: 'Pizzas', cuisine: 'Italian · Pasta', aliases: ['pizza place', 'pizzas place', 'pizza shop', 'pizzeria', 'italian'], branches: [{ area: 'Jubilee Hills', km: 2.9, eta: 40 }],
     menu: ['margherita pizza', 'farmhouse pizza', 'garlic bread', 'white sauce pasta'] },
-  { id: 'wok', name: 'Wok Express', cuisine: 'Chinese · Indo-Chinese', aliases: ['wok express', 'wok', 'chinese'], branches: [{ area: 'Kondapur', km: 2.2, eta: 35 }],
+  { id: 'wok', name: 'Chinese', cuisine: 'Indo-Chinese · Noodles', aliases: ['chinese', 'chinese place', 'indo chinese', 'चाइनीज़', 'చైనీస్'], branches: [{ area: 'Kondapur', km: 2.2, eta: 35 }],
     menu: ['veg fried rice', 'chicken noodles', 'gobi manchurian', 'chilli chicken'] },
-  { id: 'chai', name: 'Chai Point Corner', cuisine: 'Chai · Snacks', aliases: ['chai point', 'chai corner', 'chai', 'chai point corner'], branches: [{ area: 'Madhapur', km: 0.6, eta: 20 }],
+  { id: 'chai', name: 'Chai & Snacks', cuisine: 'Tea · Street snacks', aliases: ['chai and snacks', 'chai snacks', 'chai place', 'chai shop', 'chai stall', 'tea stall', 'tea shop', 'snacks'], branches: [{ area: 'Madhapur', km: 0.6, eta: 20 }],
     menu: ['masala chai', 'samosa', 'vada pav', 'bun maska'] },
 ];
 const DISHES = {
@@ -133,7 +133,7 @@ function skey(w) {
   return k.length >= 2 ? k : '#' + w;
 }
 let KEYMODE = false; // on when the person spoke in an Indian script
-function norm(t) { return ' ' + translit(t).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}' ]/gu, ' ').replace(/'s\b/g, 's').replace(/\s+/g, ' ').trim() + ' '; }// similarity 0..1 using edit distance, so near-misses like "biriyani", "nawabs", "dhosa" still match
+function norm(t) { return ' ' + translit(t).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}' ]/gu, ' ').replace(/'s\b/g, 's').replace(/\s+/g, ' ').trim() + ' '; }// similarity 0..1 using edit distance, so near-misses like "biriyani", "dhosa" still match
 function sim(a, b) {
   if (a === b) return 1; const m = a.length, n = b.length; if (!m || !n) return 0;
   let p = Array.from({ length: n + 1 }, (_, j) => j);
@@ -161,7 +161,7 @@ function findRestaurant(t) {
 function findBranch(r, t) { const w = t.trim().split(' '); return r.branches.find(b => locate(w, b.area.toLowerCase())) || (r.branches.length === 1 ? r.branches[0] : null); }
 function findItems(t) {
   const words = t.trim().split(' '); const used = new Array(words.length).fill(false); const out = [];
-  // words that are part of a restaurant name ("burger heaven") are not dishes
+  // words that are part of a restaurant name ("burger place") are not dishes
   for (const r of RESTAURANTS) for (const a of r.aliases) if (a.includes(' ')) { const h = locate(words, a); if (h && h.score >= 0.85) for (let i = h.at; i < h.at + h.k; i++) used[i] = true; }
   const qtyAt = at => { for (let back = 1; back <= 3; back++) { const x = words[at - back]; if (x === undefined || used[at - back]) break; if (NUM[x]) return NUM[x]; if (KEYMODE && x === 'be') return 2; if (back >= 2 && !/^(family|pack|regular|large|small|plate|plates|of|the|more|extra|hot|big)$/.test(words[at - back + 1])) break; } return 1; };
   const keys = Object.keys(DISHES).flatMap(k => DISHES[k].aliases.map(a => [k, a])).sort((x, y) => y[1].length - x[1].length);
@@ -348,7 +348,7 @@ async function handle(text) {
   const named = findRestaurant(t);
   if (!items.length) {
     if (named) { S.rest = named; S.branch = findBranch(named, t); S.items = []; S.pending = null; S.stage = 'build'; render(true); return speak(`Here's the ${named.name} menu. Say a dish or tap Add.`); }
-    if (ASKS.test(t)) return speak(S.rest ? `The ${S.rest.name} menu is on screen. Popular here: ${S.rest.menu.slice(0, 2).map(TITLE).join(' and ')}.` : 'Popular near you: Chicken Biryani from Nawab’s, Masala Dosa from Udupi and Cheese Burger from Burger Heaven. Say one, or tap a restaurant.');
+    if (ASKS.test(t)) return speak(S.rest ? `The ${S.rest.name} menu is on screen. Popular here: ${S.rest.menu.slice(0, 2).map(TITLE).join(' and ')}.` : 'Popular near you: Chicken Biryani, Masala Dosa and Cheese Burger. Say one, or tap a restaurant.');
     if (hadQ) return speak("Sorry, I didn't get that. " + S.pending.q);
     return speak("Sorry, that isn't on a menu nearby. Try a dish like masala dosa, cheese burger or chicken biryani, or tap a restaurant.");
   }
@@ -363,7 +363,7 @@ async function handle(text) {
     S.pending = { kind: 'switch', to: rr, items, t, q: `${TITLE(items[0].pick || items[0].name)} is from ${rr.name}, and your order is from ${S.rest.name}. Start a new order from ${rr.name}?`, choices: [`Yes, switch`, `Keep my order`] };
     render(true); return speak(S.pending.q);
   } else { S.rest = rr; S.branch = findBranch(rr, t); S.items = items; }
-  answer(t); // "two biryani from Nawab's Kondapur, family pack" in one go
+  answer(t); // "two biryani from Kondapur, family pack" in one go
   S.last = items[items.length - 1].name;
   const r = await askNext(pre);
   if (wantPlace && S.stage === 'confirm' && !S.pending) return place();
@@ -577,10 +577,10 @@ carousel();
 
 // ---------- demo presets ----------
 const PRESETS = {
-  hinglish: async () => { reset(); el.lang.value = 'hi-IN'; await handle(await hear('Bhaiya, ek masala dosa aur filter coffee order kar do pass wale South Indian restaurant se')); },
-  tenglish: async () => { reset(); el.lang.value = 'te-IN'; await handle(await hear("Nawab's Madhapur nundi rendu chicken biryani, oka butter naan pampu")); await sleep(500); await handle(await hear('Regular')); },
+  hinglish: async () => { reset(); el.lang.value = 'hi-IN'; await handle(await hear('Bhaiya, ek masala dosa aur filter coffee chahiye, paas wale tiffins se')); },
+  tenglish: async () => { reset(); el.lang.value = 'te-IN'; await handle(await hear("Madhapur nundi rendu chicken biryani, oka butter naan pampu")); await sleep(500); await handle(await hear('Regular')); },
   noisy: async () => { el.lang.value = 'en-IN'; await noisy('… two … biry… from … [traffic horns]'); },
-  branch: async () => { reset(); el.lang.value = 'en-IN'; await handle(await hear("Get me two chicken biryani from Nawab's")); await sleep(500); await handle(await hear('Madhapur')); await sleep(400); await handle(await hear('Family pack')); },
+  branch: async () => { reset(); el.lang.value = 'en-IN'; await handle(await hear("Get me two chicken biryani")); await sleep(500); await handle(await hear('Kondapur branch')); await sleep(400); await handle(await hear('Family pack')); },
   edit: async () => { if (!S.items.length || S.stage === 'tracking') { await PRESETS.hinglish(); await sleep(400); } await handle(await hear('Make it two filter coffee instead')); },
   place: async () => { if (S.stage !== 'confirm') return speak('There is no order to confirm yet. Say your order first.'); await handle(await hear('Haan, place order')); },
   reset: async () => { reset(); },

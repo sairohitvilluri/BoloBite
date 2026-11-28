@@ -26,7 +26,7 @@ const DESC = {
 };
 
 // restaurant visual themes (all text pairs checked for WCAG AA in styles.css)
-const THEME = { nawab: 'th-nawab', udupi: 'th-udupi', burger: 'th-burger', pizza: 'th-pizza', wok: 'th-wok', chai: 'th-chai' };
+const THEME = { biryani: 'th-biryani', tiffins: 'th-tiffins', burger: 'th-burger', pizza: 'th-pizza', wok: 'th-wok', chai: 'th-chai' };
 
 const A = {
   plate: (c = '#fff') => `<ellipse cx="32" cy="42" rx="28" ry="12" fill="${c}"/><ellipse cx="32" cy="40" rx="22" ry="8.5" fill="#000" opacity=".06"/>`,

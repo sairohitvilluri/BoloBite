@@ -1,6 +1,6 @@
 # BoloBite — order food by voice
 
-BoloBite is a voice-only food delivery prototype for India. You tap one big mic button and say your order in your own language, for example *"Nawab's Madhapur nundi rendu chicken biryani, oka butter naan pampu"*. BoloBite builds the order on screen as you speak and fills in sensible choices you can tap to change. It places the order when you say *"Place order"*.
+BoloBite is a voice-only food delivery prototype for India. You tap one big mic button and say your order in your own language, for example *"Madhapur nundi rendu chicken biryani, oka butter naan pampu"*. BoloBite builds the order on screen as you speak and fills in sensible choices you can tap to change. It places the order when you say *"Place order"*.
 
 Built for the **Scaler × Wispr Flow Hackathon** by **Sai Rohit Villuri**, UI/UX Designer.
 
@@ -32,13 +32,13 @@ Without Docker Compose: `docker build -t bolobite . && docker run -p 8080:8080 b
 
 The app understands free-form orders across six demo restaurants. Try these with the mic or by typing them into the presets' flow:
 
-- *"Order a burger from Burger Heaven"*, then *"make it two"*, *"add french fries"*, *"remove the fries"*, *"one more"*, *"place order"*
+- *"Order a burger from Burgers"*, then *"make it two"*, *"add french fries"*, *"remove the fries"*, *"one more"*, *"place order"*
 - *"I want a margherita pizza and garlic bread"*, then *"make it three pizzas"*
-- *"Chilli chicken from Wok Express"* · *"Do samose aur ek chai"* · *"Order something from Slice of Naples"*
+- *"Chilli chicken from Chinese"* · *"Do samose aur ek chai"* · *"Order something from Pizzas"*
 
-It also understands Hindi and Telugu script, near-miss spellings (biriyani, nawabs, dhosa) and number words in English, Hindi and Telugu.
+It also understands Hindi and Telugu script, near-miss spellings (biriyani, dhosa, masala dose) and number words in English, Hindi and Telugu.
 
-**Restaurants (demo data):** Nawab's Biryani House, Udupi Tiffin Corner, Burger Heaven, Slice of Naples, Wok Express and Chai Point Corner. On Home, swipe the restaurant cards to see each one's dishes and prices, and tap **Order from here** to order by voice or by tapping **Add**.
+**Restaurants (demo data):** Biryani, Tiffins, Burgers, Pizzas, Chinese and Chai & Snacks. On Home, swipe the restaurant cards to see each one's dishes and prices, and tap **Order from here** to order by voice or by tapping **Add**.
 
 
 **Look and feel:** each restaurant has its own food-themed card with illustrated dishes. The layout adapts to phones (swipe carousel), phones held sideways, tablets and desktops (card grid). All text meets WCAG AA contrast.
@@ -47,7 +47,7 @@ It also understands Hindi and Telugu script, near-miss spellings (biriyani, nawa
 
 **Talk like a person.** These all work:
 
-- **Smart defaults you can change:** "I want a burger" adds a Classic Burger with Cheese and Chicken chips. Saying "cheese" switches it. "Biryani from Nawab's" picks the nearest branch and regular size, and "family pack" or "Kondapur" changes them.
+- **Smart defaults you can change:** "I want a burger" adds a Classic Burger with Cheese and Chicken chips. Saying "cheese" switches it. "Two chicken biryani" picks the nearest branch and regular size, and "family pack" or "Kondapur" changes them.
 - **Edits:** "make the burgers three", "remove one samosa", "I don't want the pasta", "fries hatao", "a shake instead of the fries", "change the burger to a chicken burger".
 - **Finishing:** "that's it", "bas itna hi", "chalu".
 - **One restaurant per order:** if you add a dish from another restaurant, BoloBite asks before starting a new order.
@@ -81,3 +81,5 @@ Plain HTML, CSS and JavaScript with no build step. It uses the browser's Web Spe
 ## Notes
 
 This is a prototype. The restaurants, menus and prices are made-up demo data, and no real orders or payments are made. Speech recognition in the browser depends on the browser: Chrome, Edge and Safari support it, while Firefox and in-app browsers don't. The demo presets work everywhere.
+
+**Names:** all restaurant names are plain food words (Biryani, Tiffins, Burgers, Pizzas, Chinese, Chai & Snacks) used as demo data. None of them is a real business or brand.
