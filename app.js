@@ -80,6 +80,10 @@ function wave(on) {
 function micState(s) { el.mic.classList.toggle('on', s === 'on'); el.mic.classList.toggle('amber', s === 'amber'); el.hint.textContent = s === 'on' ? 'Listening…' : s === 'amber' ? 'Too noisy — try again' : 'Tap to speak'; }
 
 // ---------- simulated listening (types the transcript live) ----------
+// ---------- voice check log (what the browser actually does) ----------
+const BUILD = '2026-11-28 i';
+const VLOG = [];
+function vlog(msg) { const d = new Date(); VLOG.push(d.toTimeString().slice(0, 8) + '  ' + msg); if (VLOG.length > 40) VLOG.shift(); const box = document.getElementById('vlog'); if (box) box.textContent = VLOG.join('\n'); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function hear(text) {
   micState('on'); wave(true); el.heard.textContent = '';
@@ -262,6 +266,7 @@ const isPlace = t => { if (NOT_PLACE.test(t)) return false; if (PLACE.test(t)) r
 const DONE = / (avunu|sari|haudu|hyan|ha|ho gaya|itna hi|bas itna hi|that is it|thats all|its fine|thats fine|that is all|nothing else|no thanks|no thank you|bas|itna hi|bas itna|chalu|chaalu|ade|anthe|go ahead|sure|yes|yeah|yep|yup|ok|okay|alright|fine|correct|right|perfect|place it|place (the |my )?order|please order|confirm( it| order)?|done|haan|han|ha ji|order (kar|kardo|kar do|pettu|cheyyi|cheyyandi)|pettu|हाँ|हां|ऑर्डर कर दो|అవును|ఆర్డర్ చేయి) /;
 const ASKS = / (suggest|recommend|recommendation|hungry|popular|best|what do you have|whats good|options|kya hai|kya milega|emi undi|menu) /;
 async function handle(text) {
+  vlog('understood input: "' + text + '"');
   KEYMODE = INDIC.test(text);
   if (/[\u0980-\u09FF]/.test(text)) text = text.replace(/\s*চাই\s*$/, ''); // Bengali 'chai' = 'want'
   const t = norm(text).replace(/'/g, ''); const w = t.trim().split(' ');
@@ -392,7 +397,7 @@ const SCOOTER = `<svg class="ride" viewBox="0 0 320 160" preserveAspectRatio="xM
 </svg>`;
 async function place() {
   if (S.stage !== 'confirm' || !S.items.length) return;
-  S.stage = 'tracking'; S.pending = null; el.card.hidden = true; el.track.hidden = false; window.scrollTo(0, 0);
+  vlog('ORDER PLACED'); S.stage = 'tracking'; S.pending = null; el.card.hidden = true; el.track.hidden = false; window.scrollTo(0, 0);
   const n = S.items.reduce((a, i) => a + i.qty, 0), t = total();
   const labels = ['Order confirmed', `${S.rest.name} is preparing it`, 'Rider picked up your food', 'Arriving now'];
   el.track.innerHTML = `<div class="thanks"><div class="scene">${SCOOTER}</div>
@@ -438,7 +443,9 @@ function startListening(retry) {
   // never leave the mic stuck "on" (some browsers never fire onend)
   const watchdog = setTimeout(() => { if (!done) { lastInterim ? finish(lastInterim, 0, true) : end(); try { r.abort(); } catch (_) {} } endedRes(); }, 15000);
   const end = () => { done = true; clearTimeout(quiet); clearTimeout(watchdog); if (rec === r) rec = null; wave(false); micState(''); };
+  r.onaudiostart = () => vlog('mic audio started'); r.onspeechstart = () => vlog('speech detected'); r.onspeechend = () => vlog('speech ended');
   const finish = (text, conf, early) => {
+    vlog('finish' + (early ? ' (early)' : '') + ': "' + text + '" conf=' + (conf || 0).toFixed(2));
     if (done) return; end(); viaVoice = true;
     if (early) { try { r.abort(); } catch (_) {} }
     text = (text || '').trim(); if (!text) return speak("I didn't hear anything. Tap the mic and speak a little closer.", 'warn');
@@ -447,6 +454,7 @@ function startListening(retry) {
     handle(text);
   };
   r.onresult = e => {
+    vlog('result ' + (e.results[e.results.length - 1].isFinal ? 'FINAL' : 'interim') + ': "' + joinResults(e.results) + '"');
     gotAny = true; const last = e.results[e.results.length - 1]; const said = joinResults(e.results);
     el.heard.textContent = '“' + said + '”';
     if (last.isFinal) {
@@ -460,6 +468,7 @@ function startListening(retry) {
     quiet = setTimeout(() => finish(lastInterim, 0, true), short ? 900 : 2000);
   };
   r.onerror = ev => {
+    vlog('ERROR: ' + ev.error + (ev.message ? ' - ' + ev.message : ''));
     if (done) return; if (lastInterim && ev.error !== 'not-allowed') return finish(lastInterim, 0); 
     // some phones end a new session instantly right after the last one; try once more quietly
     if (!retry && !gotAny && Date.now() - t0 < 700 && /aborted|no-speech|network/.test(ev.error)) { done = true; clearTimeout(watchdog); if (rec === r) rec = null; return setTimeout(() => startListening(true), 250); }
@@ -467,14 +476,16 @@ function startListening(retry) {
     const msg = { 'not-allowed': 'Microphone is blocked. Allow it for this site (tap the lock icon by the address), then tap the mic again.', 'service-not-allowed': 'Voice is turned off on this device. On iPhone, turn on Dictation in Settings › General › Keyboard.', 'no-speech': "I didn't hear anything. Tap the mic and speak a little closer.", 'audio-capture': 'No microphone found. Please check it is connected.', network: 'Voice needs an internet connection. Please check it and try again.', 'language-not-supported': 'This language isn’t supported here. Switch to English and try again.' }[ev.error] || "I couldn't hear you. Please tap the mic and try again.";
     if (ev.error !== 'aborted') speak(msg, 'warn');
   };
-  r.onend = () => { endedRes();
+  r.onend = () => { endedRes(); vlog('session ended');
     if (done) return;
     if (lastInterim) return finish(lastInterim, 0);
     if (!retry && !gotAny && Date.now() - t0 < 700) { done = true; clearTimeout(watchdog); if (rec === r) rec = null; return setTimeout(() => startListening(true), 250); }
     end(); speak("I didn't hear anything. Tap the mic and speak a little closer.", 'warn'); };
-  try { r.start(); } catch (err) { end(); speak("The mic couldn't start. Please tap it again.", 'warn'); }
+  vlog('start listening (lang ' + r.lang + (retry ? ', retry' : '') + ')');
+  try { r.start(); } catch (err) { vlog('START FAILED: ' + err.message); end(); speak("The mic couldn't start. Please tap it again.", 'warn'); }
 }
 el.mic.addEventListener('click', () => {
+  vlog('mic tapped' + (rec ? ' (was listening -> stop)' : ''));
   if (!SR) return startListening();
   if (rec) { const r = rec; try { r.stop(); } catch (_) {} setTimeout(() => { if (rec === r) { try { r.abort(); } catch (_) {} rec = null; wave(false); micState(''); } }, 1500); return; }
   el.say.textContent = ''; el.say.className = 'say';
@@ -524,3 +535,14 @@ const PRESETS = {
 let busy = false;
 document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', async () => { if (busy) return; busy = true; try { await PRESETS[b.dataset.p](); } finally { busy = false; } }));
 window.BoloBite = { PRESETS, handle, state: () => S };
+
+// ---------- voice check panel ----------
+async function voiceCheck() {
+  const ua = navigator.userAgent;
+  const br = /CriOS/.test(ua) ? 'Chrome on iPhone' : /EdgA|Edg\//.test(ua) ? 'Edge' : /FBAN|FBAV|Instagram|LinkedIn|Line\//.test(ua) ? 'In-app browser (open in Chrome/Safari instead)' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Unknown';
+  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Other';
+  let perm = 'unknown'; try { perm = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (_) {}
+  vlog(`CHECK build ${BUILD} | ${br} on ${os} | voice API: ${SR ? 'yes' : 'NO'} | secure: ${isSecureContext} | mic permission: ${perm} | online: ${navigator.onLine} | language: ${el.lang.value}`);
+}
+document.getElementById('vcheck')?.addEventListener('toggle', e => { if (e.target.open) voiceCheck(); });
+vlog('page loaded, build ' + BUILD);
