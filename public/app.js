@@ -81,7 +81,7 @@ function micState(s) { el.mic.classList.toggle('on', s === 'on'); el.mic.classLi
 
 // ---------- simulated listening (types the transcript live) ----------
 // ---------- voice check log (what the browser actually does) ----------
-const BUILD = '2026-11-28 j';
+const BUILD = '2026-11-28 k';
 const VLOG = [];
 function vlog(msg) { const d = new Date(); VLOG.push(d.toTimeString().slice(0, 8) + '  ' + msg); if (VLOG.length > 40) VLOG.shift(); const box = document.getElementById('vlog'); if (box) box.textContent = VLOG.join('\n'); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -488,53 +488,53 @@ function startListening(retry) {
 // Workarounds: reuse one recognizer, never stop/abort a session, continuous=false, and run a silent
 // speech-synthesis cycle before each new session.
 const WEBKIT = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Android|Edg/.test(navigator.userAgent));
-const WK = { rec: null, alive: false, sessions: 0, cur: null };
-function wkSession() {
-  const S0 = { done: false, got: false, interim: '', quiet: null, deaf: null };
-  WK.cur = S0;
-  const r = WK.rec || (WK.rec = new SR());
-  r.lang = el.lang.value; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  const stopUI = () => { clearTimeout(S0.quiet); clearTimeout(S0.deaf); wave(false); micState(''); };
-  const finish = (text) => {
-    if (S0.done) return; S0.done = true; stopUI(); viaVoice = true;
-    text = (text || '').trim(); vlog('finish: "' + text + '"');
-    if (!text) return speak("I didn't catch that. Tap the mic and speak right after it turns dark red.", 'warn');
-    el.heard.textContent = '“' + text + '”'; handle(text);
-  };
-  r.onstart = () => vlog('session started');
-  r.onaudiostart = () => { vlog('mic audio started'); clearTimeout(S0.deaf);
-    S0.deaf = setTimeout(() => { if (!S0.got && !S0.done) { vlog('no words after 8s (iPhone speech service not responding)'); S0.done = true; stopUI(); speak("Your iPhone didn't send any words. Tap the mic and try again.", 'warn'); } }, 8000); };
+// One long session is kept open for the whole order; each pause in speech is processed as a phrase.
+// The mic button pauses/resumes processing instead of ending the session.
+const WK = { rec: null, live: false, on: false, done: 0, text: '', quiet: null, noWords: null, sessions: 0, starting: false };
+function wkUI(on) { WK.on = on; wave(on); micState(on ? 'on' : ''); if (on) el.hint.textContent = 'Listening… keep talking'; else el.hint.textContent = 'Tap to speak'; }
+function wkWords(t) { return t.trim().split(/\s+/).filter(Boolean); }
+function wkProcess() {
+  const words = wkWords(WK.text); const fresh = words.slice(WK.done).join(' ').trim(); WK.done = words.length;
+  if (!fresh) return; vlog('phrase: "' + fresh + '"');
+  viaVoice = true; el.heard.textContent = '“' + fresh + '”';
+  handle(fresh); setTimeout(() => { if (S.stage === 'tracking' && WK.on) { wkUI(false); vlog('order placed - listening paused'); } }, 80);
+}
+function wkNoWordsTimer() { clearTimeout(WK.noWords); WK.noWords = setTimeout(() => { if (WK.on && !wkWords(WK.text).slice(WK.done).length) { vlog('no words for 10s'); wkUI(false); speak("I'm not getting any words from your iPhone. Tap the mic to try again. If it keeps happening, close the tab and reopen BoloBite.", 'warn'); } }, 10000); }
+function wkStart() {
+  const r = WK.rec = new SR(); WK.starting = true; WK.text = ''; WK.done = 0;
+  r.lang = el.lang.value; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+  r.onstart = () => { WK.live = true; WK.starting = false; vlog('session started'); };
+  r.onaudiostart = () => vlog('mic audio started');
   r.onspeechstart = () => vlog('speech detected');
   r.onresult = e => {
-    S0.got = true; clearTimeout(S0.deaf);
-    const said = joinResults(e.results); const fin = e.results[e.results.length - 1].isFinal;
-    vlog('result ' + (fin ? 'FINAL' : 'interim') + ': "' + said + '"');
-    if (S0.done) return; el.heard.textContent = '“' + said + '”'; S0.interim = said;
-    if (fin) return finish(said);
-    // process after a short pause, but let the session end by itself (never cut it off on WebKit)
-    clearTimeout(S0.quiet); const t = norm(said); const short = t.trim().split(' ').length <= 3 && (isPlace(t) || DONE.test(t));
-    S0.quiet = setTimeout(() => finish(S0.interim), short ? 1000 : 1800);
+    const all = Array.from(e.results).map(x => x[0].transcript.trim()).join(' ');
+    WK.text = all; if (!WK.on) { WK.done = wkWords(all).length; return; }
+    const fresh = wkWords(all).slice(WK.done).join(' ');
+    vlog('heard: "' + fresh + '"'); if (fresh) el.heard.textContent = '“' + fresh + '”';
+    clearTimeout(WK.quiet); wkNoWordsTimer();
+    const t = norm(fresh); const short = wkWords(fresh).length <= 4 && (isPlace(t) || DONE.test(t));
+    WK.quiet = setTimeout(wkProcess, short ? 900 : 1500);
   };
-  r.onerror = ev => { vlog('ERROR: ' + ev.error); if (S0.done) return;
-    if (S0.interim) return finish(S0.interim);
-    S0.done = true; stopUI();
-    const msg = { 'not-allowed': 'Microphone is blocked. In Settings › Safari › Microphone choose Allow, then tap the mic again.', 'service-not-allowed': 'Voice is off on this iPhone. Turn on Dictation in Settings › General › Keyboard, then try again.', 'no-speech': "I didn't hear anything. Tap the mic and speak a little closer.", network: 'Voice needs an internet connection. Please check it and try again.' }[ev.error];
-    if (ev.error !== 'aborted') speak(msg || "I couldn't hear you. Please tap the mic and try again.", 'warn'); };
-  r.onend = () => { vlog('session ended'); WK.alive = false; if (!S0.done) { S0.interim ? finish(S0.interim) : (S0.done = true, stopUI(), speak("I didn't catch that. Tap the mic and speak right after it turns dark red.", 'warn')); } };
-  try { r.start(); WK.alive = true; WK.sessions++; vlog('start listening (iPhone/Safari mode, lang ' + r.lang + ', session ' + WK.sessions + ')'); }
-  catch (err) { vlog('start failed: ' + err.message + ' - using a new recognizer'); try { WK.rec = new SR(); return wkSession(); } catch (_) { stopUI(); speak("The mic couldn't start. Please close the tab, reopen BoloBite and try again.", 'warn'); } }
+  r.onerror = ev => { vlog('ERROR: ' + ev.error);
+    const msg = { 'not-allowed': 'Microphone is blocked. In Settings › Apps › Safari › Microphone choose Allow, then reload and tap the mic.', 'service-not-allowed': 'Voice is off on this iPhone. Turn on Dictation in Settings › General › Keyboard, then try again.', network: 'Voice needs an internet connection. Please check it and try again.' }[ev.error];
+    if (msg) { wkUI(false); speak(msg, 'warn'); } };
+  r.onend = () => { vlog('session ended'); WK.live = false; WK.starting = false; clearTimeout(WK.quiet);
+    if (WK.on && wkWords(WK.text).length > WK.done) wkProcess();
+    if (WK.on && S.stage !== 'tracking') { wkUI(false); } };
+  try { r.start(); WK.sessions++; vlog('start listening (iPhone/Safari, one long session, lang ' + r.lang + ', session ' + WK.sessions + ')'); }
+  catch (err) { WK.starting = false; vlog('start failed: ' + err.message); wkUI(false); speak("The mic couldn't start. Please close the tab, reopen BoloBite and try again.", 'warn'); }
 }
 function startWebKit() {
-  // tapping while a session is running = "I'm done": use what was heard, let the session close by itself
-  if (WK.alive && WK.cur && !WK.cur.done) { vlog('tap while listening -> use what was heard'); const c = WK.cur; c.done = true; clearTimeout(c.quiet); clearTimeout(c.deaf); wave(false); micState(''); if (c.interim) { viaVoice = true; el.heard.textContent = '“' + c.interim + '”'; handle(c.interim); } return; }
-  micState('on'); wave(true); el.heard.textContent = ''; el.say.textContent = ''; el.say.className = 'say'; el.hint.textContent = 'Listening… speak now';
-  const go = () => { if (go.ran) return; go.ran = true; wkSession(); };
-  if (WK.alive) { vlog('waiting for the last session to close'); const t0 = Date.now(); const iv = setInterval(() => { if (!WK.alive || Date.now() - t0 > 1500) { clearInterval(iv); if (WK.alive) { WK.rec = null; WK.alive = false; } go(); } }, 100); return; }
-  // silent speech-synthesis cycle wakes up iOS audio before every session after the first
-  if (WK.sessions > 0 && 'speechSynthesis' in window) {
-    try { const u = new SpeechSynthesisUtterance('.'); u.volume = 0; u.rate = 2; u.lang = 'en-US'; u.onend = go; u.onerror = go; speechSynthesis.cancel(); speechSynthesis.speak(u); vlog('silent wake-up cycle'); } catch (_) {}
+  if (WK.on) { // pause: use what was heard so far, keep the session open
+    clearTimeout(WK.quiet); clearTimeout(WK.noWords); wkProcess(); wkUI(false); vlog('paused (session kept open)'); return; }
+  el.heard.textContent = ''; el.say.textContent = ''; el.say.className = 'say';
+  wkUI(true); wkNoWordsTimer();
+  if (WK.live || WK.starting) { WK.done = wkWords(WK.text).length; vlog('resumed (same session)'); return; }
+  if (WK.sessions > 0 && 'speechSynthesis' in window) { // a new session after one ended: silent wake-up first
+    let went = false; const go = () => { if (!went) { went = true; wkStart(); } };
+    try { const u = new SpeechSynthesisUtterance('.'); u.volume = 0; u.rate = 2; u.onend = go; u.onerror = go; speechSynthesis.cancel(); speechSynthesis.speak(u); vlog('silent wake-up cycle'); } catch (_) {}
     setTimeout(go, 700);
-  } else go();
+  } else wkStart();
 }
 el.mic.addEventListener('click', () => {
   if (SR && WEBKIT) { vlog('mic tapped'); return startWebKit(); }
