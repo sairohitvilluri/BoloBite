@@ -1,6 +1,6 @@
 # BoloBite — order food by voice
 
-BoloBite is a voice-only food delivery prototype for India. You tap one big mic button and say your order in your own language, for example *"Nawab's Madhapur nundi rendu chicken biryani, oka butter naan pampu"*. BoloBite reads the order back, asks any short follow-up question by voice, and places it when you say *"Place order"*.
+BoloBite is a voice-only food delivery prototype for India. You tap one big mic button and say your order in your own language, for example *"Nawab's Madhapur nundi rendu chicken biryani, oka butter naan pampu"*. BoloBite builds the order on screen as you speak and fills in sensible choices you can tap to change. It places the order when you say *"Place order"*.
 
 Built for the **Scaler × Wispr Flow Hackathon** by **Sai Rohit Villuri**, UI/UX Designer.
 
@@ -79,4 +79,4 @@ Plain HTML, CSS and JavaScript with no build step. It uses the browser's Web Spe
 
 ## Notes
 
-This is a prototype. The restaurants, menus and prices are made-up demo data, and no real orders or payments are made. Speech recognition in the browser depends on the browser: Chrome and Edge support it, while some browsers don't. The demo presets work everywhere.
+This is a prototype. The restaurants, menus and prices are made-up demo data, and no real orders or payments are made. Speech recognition in the browser depends on the browser: Chrome, Edge and Safari support it, while Firefox and in-app browsers don't. The demo presets work everywhere.
