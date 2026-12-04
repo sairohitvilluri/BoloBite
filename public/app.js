@@ -43,7 +43,7 @@ const DISHES = {
   'vada pav': { veg: true, price: 40, aliases: ['vada pav', 'vada pao', 'wada pav', 'वड़ा पाव', 'వడా పావ్'] },
   'bun maska': { veg: true, price: 45, aliases: ['bun maska', 'bun maskaa', 'bun butter'] },
 };
-const NUM = { irantu: 2, irendu: 2, moonu: 3, mundru: 3, tin: 3, mudu: 3, munu: 3, okati: 1, okka: 1, oru: 1, onnu: 1, randu: 2, don: 2, dui: 2, duto: 2, duti: 2, ekta: 1, ekti: 1, tinte: 3, tinta: 3, ondu: 1, eradu: 2, muru: 3, tran: 3, couple: 2, pair: 2, single: 1, double: 2,  five: 5, six: 6, panch: 5, aidu: 5, another: 1, more: 1, 'एक': 1, 'दो': 2, 'तीन': 3, 'ఒక': 1, 'ఒకటి': 1, 'రెండు': 2, 'మూడు': 3, won: 1, to: 2, too: 2, tu: 2, one: 1, a: 1, an: 1, ek: 1, oka: 1, okka: 1, onnu: 1, ondu: 1, two: 2, do: 2, rendu: 2, irandu: 2, eradu: 2, three: 3, teen: 3, moodu: 3, moonu: 3, four: 4, char: 4, naalugu: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
+const NUM = { irantu: 2, irendu: 2, moonu: 3, mundru: 3, tin: 3, mudu: 3, munu: 3, okati: 1, okka: 1, oru: 1, onnu: 1, randu: 2, don: 2, dui: 2, duto: 2, duti: 2, ekta: 1, ekti: 1, tinte: 3, tinta: 3, ondu: 1, eradu: 2, muru: 3, tran: 3, couple: 2, pair: 2, single: 1, double: 2,  five: 5, six: 6, panch: 5, aidu: 5, another: 1, more: 1, 'एक': 1, 'दो': 2, 'तीन': 3, 'ఒక': 1, 'ಒಂದು': 1, 'ಎರಡು': 2, 'ಮೂರು': 3, 'ఒకటి': 1, 'రెండు': 2, 'మూడు': 3, won: 1, to: 2, too: 2, tu: 2, one: 1, a: 1, an: 1, ek: 1, oka: 1, okka: 1, onnu: 1, ondu: 1, two: 2, do: 2, rendu: 2, irandu: 2, eradu: 2, three: 3, teen: 3, moodu: 3, moonu: 3, four: 4, char: 4, naalugu: 4, '1': 1, '2': 2, '3': 3, '4': 4 };
 // words that could mean more than one dish: ask which one instead of guessing
 const GENERIC = {
   burger: { aliases: ['burger', 'burgers', 'बर्गर', 'బర్గర్'], dishes: ['classic burger', 'cheese burger', 'chicken burger'], q: 'Which burger would you like?' },
@@ -81,7 +81,7 @@ function micState(s) { el.mic.classList.toggle('on', s === 'on'); el.mic.classLi
 
 // ---------- simulated listening (types the transcript live) ----------
 // ---------- voice check log (what the browser actually does) ----------
-const BUILD = '2026-11-28 k';
+const BUILD = '2026-12-04 a';
 const VLOG = [];
 function vlog(msg) { const d = new Date(); VLOG.push(d.toTimeString().slice(0, 8) + '  ' + msg); if (VLOG.length > 40) VLOG.shift(); const box = document.getElementById('vlog'); if (box) box.textContent = VLOG.join('\n'); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -579,6 +579,7 @@ carousel();
 const PRESETS = {
   hinglish: async () => { reset(); el.lang.value = 'hi-IN'; await handle(await hear('Bhaiya, ek masala dosa aur filter coffee chahiye, paas wale tiffins se')); },
   tenglish: async () => { reset(); el.lang.value = 'te-IN'; await handle(await hear("Madhapur nundi rendu chicken biryani, oka butter naan pampu")); await sleep(500); await handle(await hear('Regular')); },
+  kanglish: async () => { reset(); el.lang.value = 'kn-IN'; await handle(await hear('Tiffins inda ondu masala dosa mattu eradu filter coffee beku')); },
   noisy: async () => { el.lang.value = 'en-IN'; await noisy('… two … biry… from … [traffic horns]'); },
   branch: async () => { reset(); el.lang.value = 'en-IN'; await handle(await hear("Get me two chicken biryani")); await sleep(500); await handle(await hear('Kondapur branch')); await sleep(400); await handle(await hear('Family pack')); },
   edit: async () => { if (!S.items.length || S.stage === 'tracking') { await PRESETS.hinglish(); await sleep(400); } await handle(await hear('Make it two filter coffee instead')); },

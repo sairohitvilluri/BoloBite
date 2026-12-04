@@ -23,6 +23,7 @@ Without Docker Compose: `docker build -t bolobite . && docker run -p 8080:8080 b
 |---|---|
 | Hinglish order | Code-mixed Hindi + English order matched to a nearby South Indian restaurant |
 | Tenglish order | Telugu + English order with a spoken follow-up (regular or family pack) |
+| Kanglish order | Kannada + English order (ondu masala dosa mattu eradu filter coffee) from the nearby tiffins restaurant |
 | Noisy background | Low-confidence speech: the mic turns amber and asks you to repeat |
 | Branch clarification | Two branches nearby: BoloBite asks which one before adding anything |
 | Voice cart edit | "Make it two filter coffee instead" updates the order |
@@ -36,7 +37,7 @@ The app understands free-form orders across six demo restaurants. Try these with
 - *"I want a margherita pizza and garlic bread"*, then *"make it three pizzas"*
 - *"Chilli chicken from Chinese"* · *"Do samose aur ek chai"* · *"Order something from Pizzas"*
 
-It also understands Hindi and Telugu script, near-miss spellings (biriyani, dhosa, masala dose) and number words in English, Hindi and Telugu.
+It also understands Hindi, Telugu and Kannada script, near-miss spellings (biriyani, dhosa, masala dose) and number words in English, Hindi, Telugu and Kannada.
 
 **Restaurants (demo data):** Biryani, Tiffins, Burgers, Pizzas, Chinese and Chai & Snacks. On Home, swipe the restaurant cards to see each one's dishes and prices, and tap **Order from here** to order by voice or by tapping **Add**.
 
@@ -55,7 +56,7 @@ It also understands Hindi and Telugu script, near-miss spellings (biriyani, dhos
 
 **Voice-first ordering.** You order by voice. Taps are only for browsing restaurants, adding from the menu, changing a choice and placing the order. BoloBite uses your browser's built-in speech recognition:
 
-- **Languages:** English, Hinglish and Tenglish, plus Hindi, Telugu, Tamil, Kannada, Bengali, Marathi and Gujarati in their own scripts. Pick the language at the top. Speech in Indian scripts is converted to English letters and matched to the menu by sound.
+- **Languages:** English, Hinglish, Tenglish and Kanglish, plus Hindi, Telugu, Tamil, Kannada, Bengali, Marathi and Gujarati in their own scripts. Pick the language at the top. Speech in Indian scripts is converted to English letters and matched to the menu by sound.
 - **Where voice works:** Chrome on Android and desktop, Safari on iPhone and Mac, and Edge.
 - **First time:** allow the microphone when the browser asks.
 - **On iPhone:** Dictation must be on (Settings › General › Keyboard).
@@ -64,7 +65,7 @@ It also understands Hindi and Telugu script, near-miss spellings (biriyani, dhos
 ## What it does
 
 1. **Listen:** one large mic button, a live waveform and a live transcript.
-2. **Understand:** matches restaurants and dishes, including spellings like biryani/biriyani, dosa/dosai and paneer/panir, and number words in English, Hindi and Telugu.
+2. **Understand:** matches restaurants and dishes, including spellings like biryani/biriyani, dosa/dosai and paneer/panir, and number words in English, Hindi, Telugu and Kannada.
 3. **Read back:** says the restaurant, items, total and delivery time, and shows a large order card.
 4. **Ask, never guess:** asks about portion sizes and branches instead of guessing.
 5. **Confirm and track:** "Place order" confirms, then each update is spoken aloud.

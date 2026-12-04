@@ -14,6 +14,8 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,sy
 .brand{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.01em;color:var(--brand)}
 .brand img{border-radius:10px;display:block}
 .lang select{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.mixnote{font-size:14px;line-height:1.4;color:var(--muted);margin-top:8px}.mixnote b{color:var(--ink);font-weight:700}
+.drawer .mixnote{margin:4px 0 10px}
 .addr{display:flex;gap:8px;align-items:center;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:48px;font:inherit;font-size:15px;color:var(--muted);text-align:left;width:100%}
 .addr svg{color:var(--brand);flex:none}.addr b{color:var(--ink)}
 
