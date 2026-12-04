@@ -6,25 +6,26 @@
 <meta name="theme-color" content="#B52B14">
 <title>BoloBite — order food by voice</title>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="styles.css?v=20261128n">
+<link rel="stylesheet" href="styles.css?v=20261204a">
 </head>
 <body>
 <main class="app">
   <header class="top">
     <div class="brand"><img src="logo.svg" alt="" width="36" height="36"><span>BoloBite</span></div>
     <label class="lang"><span class="sr">Spoken language</span>
-      <select id="lang">
+      <select id="lang" aria-describedby="mixnote">
         <option value="en-IN">English</option>
         <option value="hi-IN">हिन्दी · Hinglish</option>
         <option value="te-IN">తెలుగు · Tenglish</option>
+        <option value="kn-IN">ಕನ್ನಡ · Kanglish</option>
         <option value="ta-IN">தமிழ்</option>
-        <option value="kn-IN">ಕನ್ನಡ</option>
         <option value="bn-IN">বাংলা</option>
         <option value="mr-IN">मराठी</option>
         <option value="gu-IN">ગુજરાતી</option>
       </select>
     </label>
   </header>
+  <p id="mixnote" class="mixnote">You can speak in a mix of languages: <b>Hinglish</b>, <b>Tenglish</b> or <b>Kanglish</b>.</p>
   <button class="addr" type="button" aria-label="Delivery address: Home, Madhapur, Hyderabad">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
     <span>Deliver to <b>Home</b> · Madhapur, Hyderabad</span>
@@ -64,9 +65,11 @@
   </details>
   <details class="drawer" id="drawer">
     <summary>Demo voice presets <span>(for reviewers, no mic needed)</span></summary>
+    <p class="mixnote">Mixed-language orders: you can speak Hindi, Telugu or Kannada mixed with English.</p>
     <div class="presets">
       <button data-p="hinglish">Hinglish order</button>
       <button data-p="tenglish">Tenglish order</button>
+      <button data-p="kanglish">Kanglish order</button>
       <button data-p="noisy">Noisy background</button>
       <button data-p="branch">Branch clarification</button>
       <button data-p="edit">Voice cart edit</button>
@@ -75,7 +78,7 @@
     </div>
   </details>
 </main>
-<script src="art.js?v=20261128n"></script>
-<script src="app.js?v=20261128n"></script>
+<script src="art.js?v=20261204a"></script>
+<script src="app.js?v=20261204a"></script>
 </body>
 </html>
